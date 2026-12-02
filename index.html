@@ -3,102 +3,957 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Калькулятор колекції карток</title>
+<title>Калькулятор колекцій — S.T.A.L.K.E.R. 2</title>
 <style>
-:root{color-scheme:dark;--bg:#11151b;--panel:#1a2029;--panel2:#222a35;--text:#eef2f7;--muted:#aab5c3;--line:#3b4655;--accent:#75b7ff;--danger:#f2555a;--ok:#6fd69b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px}
-main{max-width:900px;margin:0 auto}
-h1{font-size:1.35rem;margin:0 0 16px}
-h2{font-size:1.05rem;margin:0 0 12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
-.tab-btn{margin-top:0;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:11px 10px;font:600 .95rem system-ui;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
-.tab-btn:hover{color:var(--text);border-color:#526071}
-.tab-btn[aria-selected="true"]{background:#27384d;color:var(--text);border-color:var(--accent)}
-.tab-panel[hidden]{display:none}
-.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label.field{display:block;color:var(--muted);font-size:.9rem}
-input[type=number],input[type=text]{display:block;width:100%;margin-top:6px;background:var(--panel2);color:var(--text);border:1px solid #526071;border-radius:9px;padding:11px;font:inherit;font-variant-numeric:tabular-nums}
-input[type=number]:disabled,input[type=text]:disabled{opacity:.48;cursor:not-allowed;background:#171c24}
-input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.hint{color:var(--muted);font-size:.82rem;margin:10px 0 0}
-.sliders{display:grid;gap:13px}
-.slider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
-.slider-row label{font-weight:600;display:flex;align-items:center;gap:8px}
-.count{font-variant-numeric:tabular-nums;color:var(--muted);min-width:62px;text-align:right}
-input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--accent);touch-action:pan-y}
-
-/* Кольори повзунків для вкладки «Картки» */
-input.cards-common{accent-color:#7acb83}
-input.cards-rare{accent-color:#67baff}
-input.cards-epic{accent-color:#e36bd5}
-input.cards-legendary{accent-color:#f2a340}
-
-/* Кольори повзунків для вкладки «Предмети» */
-input.items-common{accent-color:#b6c2d1}
-input.items-uncommon{accent-color:#67baff}
-input.items-rare{accent-color:#e36bd5}
-input.items-epic{accent-color:#f2555a}
-input.items-legendary{accent-color:#f2a340}
-
-/* Кастомна вкладка: конструктор категорій */
-.cat-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.cat-counter{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.btn-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn-sm{margin-top:0;padding:8px 13px;font-size:.9rem;border-radius:9px;background:#263445;border:1px solid #435469}
-.btn-sm:hover:not(:disabled){background:#2f4156}
-.btn-secondary{background:#26303d;border:1px solid #485668;color:var(--text)}
-.btn-secondary:hover:not(:disabled){background:#313d4d}
-.btn-accent{background:#315f8d;color:#fff}
-.btn-accent:hover:not(:disabled){background:#3a6fa4}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-
-.custom-cat-list{display:grid;gap:10px}
-.custom-cat-row{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:end;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
-.cat-badge{display:flex;align-items:center;gap:8px;padding-bottom:10px;font-weight:600;font-size:.92rem;white-space:nowrap}
-.cat-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.25)}
-.custom-cat-row label.field{font-size:.8rem}
-.custom-cat-row input[type=number],.custom-cat-row input[type=text]{margin-top:4px;padding:8px 10px;background:var(--panel)}
-
-.notice-box{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(242,85,90,.55);background:rgba(242,85,90,.12);color:#ffd5d7;font-size:.9rem}
-.notice-box.info-tone{border-color:rgba(117,183,255,.55);background:rgba(117,183,255,.12);color:#dceeff}
-.notice-box[hidden]{display:none}
-.notice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-
-.radio-group{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 8px}
-.radio-option{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.92rem;color:var(--text);user-select:none}
-.radio-option input[type=radio]{accent-color:var(--accent);width:16px;height:16px;margin:0;cursor:pointer}
-.subpanel-disabled{opacity:.55;pointer-events:none}
-
-.graph-wrap{width:100%;overflow:hidden}
-svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none}
-.axis{stroke:#758295;stroke-width:1}.gridline{stroke:#3a4553;stroke-width:1;stroke-dasharray:3 4}
-.tick{fill:#aab5c3;font-size:11px}.axis-title{fill:#dce4ee;font-size:12px}
-.curve{fill:none;stroke:#75b7ff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.marker{stroke:#ffca65;stroke-width:2.5;cursor:ew-resize;pointer-events:stroke}
-.marker-dot{fill:#ffca65;stroke:#11151b;stroke-width:2;pointer-events:none}
-.marker-label{fill:#ffda91;font-size:12px;font-weight:700}
-.stats{margin:12px 0 0;font-variant-numeric:tabular-nums}
-button{margin-top:14px;border:0;border-radius:10px;padding:12px 16px;background:#315f8d;color:white;font:600 1rem system-ui;cursor:pointer}
-button:active:not(:disabled){transform:translateY(1px)}
-.small{font-size:.82rem;color:var(--muted)}
-@media(max-width:600px){
-  body{padding:12px}
-  .panel{padding:13px}
-  .tabs{gap:6px}
-  .tab-btn{padding:10px 6px;font-size:.86rem}
-  .inputs{grid-template-columns:1fr}
-  .custom-cat-row{grid-template-columns:1fr 1fr}
-  .cat-badge{grid-column:1 / -1;padding-bottom:0}
-  .tick{font-size:10px}
+:root {
+  color-scheme: dark;
+  --bg: #11151b;
+  --panel: #1a2029;
+  --panel2: #222a35;
+  --surface-hover: #27313f;
+  --text: #eef2f7;
+  --muted: #aab5c3;
+  --line: #3b4655;
+  --accent: #75b7ff;
+  --gold: #d99b26;
+  --gold-light: #ffd37a;
+  --danger: #f2555a;
+  --ok: #6fd69b;
+  --green-bright: #2ecc71;
+  --green-dim: rgba(46, 204, 113, 0.18);
+  --red-bright: #e74c3c;
+  --pip-empty: #2a3342;
+  --radius: 14px;
+  --radius-sm: 9px;
 }
-.center-img{display:block;margin-left:auto;margin-right:auto}
-.subscribe-btn{display:inline-block;padding:10px 16px;margin:5px;border-radius:8px;background:#333;color:white;text-decoration:none;font-weight:bold}
-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px}
-summary{cursor:pointer;font-weight:600;color:var(--accent);user-select:none}
-details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 18px 16px 84px;
+  min-height: 100vh;
+}
+main { max-width: 1040px; margin: 0 auto; }
+h1 { font-size: 1.38rem; margin: 0 0 14px; }
+h2 { font-size: 1.06rem; margin: 0 0 12px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 0 0 14px;
+}
+
+/* Вкладки */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.tab-btn {
+  margin-top: 0;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 8px;
+  font: 600 0.94rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  text-align: center;
+}
+.tab-btn:hover { color: var(--text); border-color: #526071; }
+.tab-btn[aria-selected="true"] {
+  background: #27384d;
+  color: var(--text);
+  border-color: var(--accent);
+}
+.tab-panel[hidden] { display: none; }
+
+/* Вітальне вікно вибору вкладки на першому запуску */
+.empty-tab-prompt {
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 34px 18px;
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.empty-tab-prompt[hidden] { display: none; }
+
+/* Іконка купонів */
+.koupon-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  margin: 0 2px;
+  filter: brightness(0) saturate(100%) invert(78%) sepia(63%) saturate(785%) hue-rotate(355deg) brightness(103%) contrast(96%);
+  flex-shrink: 0;
+}
+.koupon-icon-lg {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+}
+
+/* Поля вводу та компактний бюджет */
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+label.field {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+input[type=number], input[type=text] {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid #526071;
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+input[type=number]:disabled, input[type=text]:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  background: #171c24;
+}
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.budget-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+input.budget-compact {
+  display: inline-block;
+  width: 11ch;
+  max-width: 100%;
+  margin-top: 0;
+  padding: 10px 11px;
+  text-align: left;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin: 10px 0 0;
+}
+
+/* Слайдери калькулятора */
+.sliders { display: grid; gap: 13px; }
+.slider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.slider-row label {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 66px;
+  text-align: right;
+}
+input[type=range] {
+  width: 100%;
+  margin: 8px 0 0;
+  accent-color: var(--accent);
+  touch-action: pan-y;
+}
+input.cards-common { accent-color: #7acb83; }
+input.cards-rare { accent-color: #67baff; }
+input.cards-epic { accent-color: #e36bd5; }
+input.cards-legendary { accent-color: #f2a340; }
+
+input.items-common { accent-color: #b6c2d1; }
+input.items-uncommon { accent-color: #67baff; }
+input.items-rare { accent-color: #e36bd5; }
+input.items-epic { accent-color: #f2555a; }
+input.items-legendary { accent-color: #f2a340; }
+
+/* Конструктор кастомної колекції */
+.cat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cat-counter {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+button {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: #315f8d;
+  color: white;
+  font: 600 0.98rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-sm {
+  margin-top: 0;
+  padding: 8px 13px;
+  font-size: 0.9rem;
+  border-radius: 9px;
+  background: #263445;
+  border: 1px solid #435469;
+}
+.btn-sm:hover:not(:disabled) { background: #2f4156; }
+.btn-secondary { background: #26303d; border: 1px solid #485668; color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: #313d4d; }
+.btn-accent { background: #315f8d; color: #fff; }
+.btn-accent:hover:not(:disabled) { background: #3a6fa4; }
+
+.custom-cat-list { display: grid; gap: 10px; }
+.custom-cat-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.cat-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.cat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.custom-cat-row label.field { font-size: 0.8rem; }
+.custom-cat-row input[type=number], .custom-cat-row input[type=text] {
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: var(--panel);
+}
+
+.notice-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 85, 90, 0.55);
+  background: rgba(242, 85, 90, 0.12);
+  color: #ffd5d7;
+  font-size: 0.9rem;
+}
+.notice-box.info-tone {
+  border-color: rgba(117, 183, 255, 0.55);
+  background: rgba(117, 183, 255, 0.12);
+  color: #dceeff;
+}
+.notice-box[hidden] { display: none; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.radio-group { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 8px; }
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: var(--text);
+  user-select: none;
+}
+.radio-option input[type=radio] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.subpanel-disabled { opacity: 0.55; pointer-events: none; }
+
+/* Графіки в калькуляторах */
+.graph-wrap { width: 100%; overflow: hidden; }
+.calc-svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; }
+.axis { stroke: #758295; stroke-width: 1; }
+.gridline { stroke: #3a4553; stroke-width: 1; stroke-dasharray: 3 4; }
+.tick { fill: #aab5c3; font-size: 11px; }
+.axis-title { fill: #dce4ee; font-size: 12px; }
+.curve { fill: none; stroke: #75b7ff; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.marker { stroke: #ffca65; stroke-width: 2.5; cursor: ew-resize; pointer-events: stroke; }
+.marker-dot { fill: #ffca65; stroke: #11151b; stroke-width: 2; pointer-events: none; }
+.marker-label { fill: #ffda91; font-size: 12px; font-weight: 700; }
+.stats { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.small { font-size: 0.82rem; color: var(--muted); }
+
+/* =========================================================
+   ВКЛАДКА «АРТЕФАКТИ»
+   ========================================================= */
+.art-header-note {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  margin-bottom: 14px;
+}
+.art-header-note h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+.art-header-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.difficulty-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+.difficulty-label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.difficulty-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: 12px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.diff-card {
+  position: relative;
+  height: 142px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--panel2);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.diff-card:hover { border-color: #5b6e87; transform: translateY(-1px); }
+.diff-card.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.diff-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px 10px 34px;
+}
+.diff-overlay-title {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, rgba(17, 21, 27, 0.35), rgba(17, 21, 27, 0.92));
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+.diff-card.active .diff-overlay-title {
+  color: var(--gold-light);
+  background: linear-gradient(180deg, rgba(28, 22, 10, 0.45), rgba(24, 18, 8, 0.95));
+}
+.drop-rates-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+.drop-rate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.drop-rate-chip strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.drop-rate-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.rookie-warning {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+.rookie-warning strong { color: var(--gold-light); }
+
+.anomaly-section { margin-bottom: 24px; }
+.anomaly-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.anomaly-title { margin: 0; font-size: 1.08rem; font-weight: 700; }
+.group-counter {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rarity-block { margin-bottom: 14px; }
+.rarity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.rarity-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rarity-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.rarity-ordinary .rarity-dot { background: #95a5a6; }
+.rarity-unusual .rarity-dot { background: #3498db; }
+.rarity-rare .rarity-dot { background: #9b59b6; }
+.rarity-legendary .rarity-dot { background: #f1c40f; }
+
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 10px;
+}
+.art-card {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+.art-card:hover { background: var(--surface-hover); border-color: #54667d; }
+.art-card:not(.collected) { opacity: 0.74; }
+.art-card.collected {
+  border-color: var(--green-bright);
+  background: linear-gradient(180deg, rgba(46, 204, 113, 0.09), var(--panel));
+  opacity: 1;
+}
+.art-card.zero-drop { opacity: 0.35; }
+.art-card.zero-drop:hover { opacity: 0.55; }
+
+.card-menu-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  margin-top: 0;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+.card-menu-btn:hover {
+  background: var(--panel2);
+  border-color: var(--line);
+  color: var(--text);
+}
+.art-card img.art-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.art-card-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  word-break: break-word;
+}
+.art-card-badge {
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--muted);
+}
+.art-card.collected .art-card-badge {
+  background: var(--green-dim);
+  color: var(--green-bright);
+  font-weight: 600;
+}
+
+/* Графіки у вкладці «Артефакти» */
+.art-charts-section {
+  margin-top: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.art-charts-title { margin: 0; font-size: 1.12rem; font-weight: 700; }
+.art-charts-subtitle { margin: -8px 0 2px; font-size: 0.86rem; color: var(--muted); }
+.art-chart-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.art-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.art-chart-title { margin: 0; font-size: 1rem; font-weight: 700; }
+.art-chart-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.attempts-pill {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.attempts-pill strong { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+.attempts-pill.prob-pill strong { color: var(--green-bright); }
+.art-svg-wrap { width: 100%; touch-action: pan-y; }
+.art-svg-wrap svg {
+  width: 100%;
+  height: 215px;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+.art-chart-note { margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
+.total-attempts-box {
+  background: var(--panel2);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.total-attempts-value {
+  color: var(--gold-light);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Закріплений нижній лічильник для кожної активної вкладки */
+.fixed-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: rgba(26, 32, 41, 0.95);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--line);
+  padding: 11px 16px;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+.fixed-bottom-bar[hidden] { display: none; }
+.fixed-bottom-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.fixed-bottom-count {
+  color: var(--green-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Модальне вікно деталей артефакту */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 10, 14, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 120;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 16px 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin-top: 0;
+  padding: 0;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.close-btn:hover { background: var(--surface-hover); }
+.modal-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 6px;
+  margin-bottom: 14px;
+}
+.modal-hero img.modal-art-img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+.modal-hero h2 { margin: 0; font-size: 1.22rem; }
+.modal-meta { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+.stat-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+.stat-row {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stat-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.85rem;
+}
+.stat-left span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.stat-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.dir-arrow { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
+.pips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  width: 110px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.pip { position: relative; background: var(--pip-empty); border-radius: 2px; overflow: hidden; }
+.pip-fill { height: 100%; width: 0%; }
+.modal-actions { display: flex; justify-content: center; margin-top: 8px; }
+.btn-learn-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--gold);
+  color: #12151a;
+  border: 1px solid var(--gold);
+  transition: opacity 0.15s;
+}
+.btn-learn-more:hover { opacity: 0.92; }
+
+/* Спільна нижня секція */
+.center-img { display: block; margin-left: auto; margin-right: auto; }
+.subscribe-btn {
+  display: inline-block;
+  padding: 10px 16px;
+  margin: 5px 5px 5px 0;
+  border-radius: 8px;
+  background: #333;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+details {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+summary { cursor: pointer; font-weight: 600; color: var(--accent); user-select: none; }
+details[open] summary {
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+/* Пасхалка */
+#eggOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+#eggOverlay.show { opacity: 1; visibility: visible; }
+#eggCanvas {
+  width: min(78vw, 440px);
+  max-height: 78vh;
+  height: auto;
+  image-rendering: pixelated;
+  transform: scale(0.85);
+  transition: transform 0.2s ease;
+}
+#eggOverlay.show #eggCanvas { transform: scale(1); }
+
+/* Перемикач режиму у вкладці «Картки» та сітка 3 в ряд */
+.mode-switch-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.mode-switch-btn {
+  margin-top: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 600 0.92rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.mode-switch-btn:hover {
+  color: var(--text);
+  border-color: #526071;
+}
+.mode-switch-btn[aria-pressed="true"] {
+  background: #27384d;
+  color: var(--text);
+  border-color: var(--accent);
+}
+.mode-block-inactive {
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+.cards-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.card-item-card {
+  position: relative;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+.card-item-card:hover {
+  background: var(--surface-hover);
+  border-color: #54667d;
+}
+.card-item-card:not(.collected) {
+  opacity: 0.72;
+}
+.card-item-card.collected {
+  border-color: var(--green-bright);
+  background: linear-gradient(180deg, rgba(46, 204, 113, 0.11), var(--panel2));
+  opacity: 1;
+}
+.card-item-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.card-item-num {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.card-rarity-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.card-item-badge {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  text-align: center;
+}
+.card-item-card.collected .card-item-badge {
+  background: var(--green-dim);
+  color: var(--green-bright);
+  font-weight: 600;
+}
+.modal-card-img {
+  width: min(260px, 72vw);
+  max-height: 55vh;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 420px) {
+  .cards-grid-3 { gap: 7px; }
+  .card-item-card { padding: 6px 5px 8px; }
+  .card-item-badge { font-size: 0.68rem; padding: 2px 5px; }
+}
+
+@media (max-width: 640px) {
+  body { padding: 12px 12px 82px; }
+  .panel { padding: 13px; }
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .tab-btn { padding: 10px 6px; font-size: 0.88rem; }
+  .inputs { grid-template-columns: 1fr; }
+  .custom-cat-row { grid-template-columns: 1fr 1fr; }
+  .cat-badge { grid-column: 1 / -1; padding-bottom: 0; }
+  .tick { font-size: 10px; }
+}
+@media (max-width: 460px) {
+  .diff-card { height: 128px; }
+  .pips { width: 88px; }
+  .stat-left { font-size: 0.8rem; }
+  .art-svg-wrap svg { height: 195px; }
+}
 </style>
 
 <link rel="icon" href="https://www.google.com/s2/favicons?domain=www.stalker-game.com&sz=64">
@@ -106,205 +961,310 @@ details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padd
 </head>
 <body>
 <main>
-<img src="https://www.google.com/s2/favicons?domain=stalker-game.com&sz=128" alt="Вдалого полювання, сталкере!" class="center-img" title="Вдалого полювання, сталкере!">
-<h1>Калькулятор збирача інформації</h1>
+  <img src="https://stalker.wiki/assets/images/fractions/scientists.webp" alt="Вдалого полювання, сталкере!" class="center-img" title="Вдалого полювання, сталкере!">
+  <h1>Калькулятор збирача таємниць Аномальної Зони</h1>
 
-<div>Вітаю, сталкере! Якщо ви з тих, хто досі обмінює купони на можливість зібрати всі доступні файли архіву НДІЧАЗ (електронну версію), тоді цей інструмент стане вам в пригоді.
+  <div>
+    Вітаю, сталкере! Якщо ви з тих, хто полює на рідкісні артефакти або досі обмінює купони на можливість зібрати всі доступні файли архіву НДІЧАЗ, тоді цей інструмент стане вам у пригоді.
+    <br><br>
+    Оберіть потрібний розділ, вкажіть наявний прогрес і бюджет, а система оцінить ваші шанси зібрати повну колекцію.
+  </div>
+  <br>
+
+  <div class="tabs" role="tablist" aria-label="Вибір розділу">
+    <button id="tabBtnArtifacts" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelArtifacts">Артефакти</button>
+    <button id="tabBtnCards" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelCards">Картки</button>
+    <button id="tabBtnItems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelItems">Предмети</button>
+    <button id="tabBtnCustom" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelCustom">Своя колекція</button>
+  </div>
+
+  <div id="emptyTabPrompt" class="empty-tab-prompt">
+    ДЛЯ ПОЧАТКУ РОБОТИ ВИБЕРІТЬ ВКЛАДКУ
+  </div>
+
+  <!-- ВКЛАДКА 1: АРТЕФАКТИ -->
+  <div id="tabPanelArtifacts" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnArtifacts" hidden>
+    <section class="art-header-note">
+<details><summary>Інструкція</summary>
+      <p>
+	Залежно від рівня вашої підготовки шанси випадіння різних артефактів змінюватимуться, адже краще спорядження, апаратура та досвід дають можливість досягати ділянок, що раніше були недоступними, і — як наслідок — знаходити більш цінні артефакти. А коли ви навчитеся це робити, то набите око буде частіше зупинятися на <b>рідкісних</b> артефактах ніж, на <b>звичайних</b>*. Тому часами буває корисним подивитися на Аномальну Зону поглядом новачка — неупередженим і свіжим, вибрати для пошуків іншу стежку, час доби тощо (Зона непередбачувана).<br><br>
+Для розрахунку:</p>
+<ul>
+    <li><p>Виберіть рівень підготовки</p></li>
+    <li><p>Позначте вже зібрані артефакти</p></li>
+    <li><p>Перегляньте графіки ймовірності для кожного з типів аномалій</p></li>
+    <li><p>За потреби перетягуйте лінію для корегування розрахунків</p></li>
+</ul>
+<p>Довгий тап по артефакту або натискання «⋮» відкриває вікно інформації. </p>
+<hr>
+<p class="hint">*Я називаю це <i>парадоксом Майстра Зони</i>, коли більш досвідченому сталкеру буває важче, ніж новачку відшукати поширений в Зоні артефакт.</p>
+    </details>  
+    </section>
+
+    <section class="difficulty-panel">
+      <span class="difficulty-label">Рівень вашої підготовки:</span>
+      <div class="difficulty-grid-2x2" id="art-difficultyOptions"></div>
+      <div class="drop-rates-bar" id="art-dropRatesBar"></div>
+<p class="hint">Статистика на основі опитування сталкерів, що спеціалізуються саме на пошуку артефактів в аномаліях.</p>
+    </section>
+
+    <div id="art-collectionContent"></div>
+    <section class="art-charts-section" id="art-chartsSection"></section>
+  </div>
+
+  <!-- ВКЛАДКА 2: КАРТКИ -->
+  <div id="tabPanelCards" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCards" hidden>
+  <section class="art-header-note">
+<details><summary>Інструкція</summary>
+      <p>&laquo;Картки&raquo; — це ключі доступу до файлів архіву НДІЧАЗ, які потрапили до мережі. На території Аномальної Зони (та навіть на Влеикій Землі) стали предметом підвищеного інтересі і подальшого &laquo;полювання&raquo;. Наразі сталкери платять за можливіть зіграти в своєрідний тоталізатор, призом в якому буде один із ключів. Потреби колекціонувати дублі ключів немає, тоиу їх зазвичай продають за безцінь.</p><br>
+<p>Для розрахунку:</p>
+<ul>
+    <li><p>Введіть свій прогрес (виберіть спосіб обліку)</p></li>
+    <li><p>Введіть свій бюджет</p></li>
+    <li><p>Перегляньте графік ймовірності</p></li>
+    <li><p>За потреби перетягуйте лінію для корегування розрахунків</p></li>
+</ul>
+<p>В режимі <b>Ілюстрації</b> доступне вікно деталей (збільшене зображення і посилання на запис з архіву НДІЧАЗ). для цього зробіть довге натискання на картці або натисніть «⋮»</p>
+
+    </details>  
+    </section>
+  
+  <section class="panel">
+      <h2>Спосіб обліку:</h2>
+      <div class="mode-switch-bar" role="group" aria-label="Режим заповнення карток">
+        <button id="cards-modeSlidersBtn" class="mode-switch-btn" type="button" aria-pressed="true">Повзунки</button>
+        <button id="cards-modeGridBtn" class="mode-switch-btn" type="button" aria-pressed="false">Ілюстрації</button>
+      </div>
+
+      <!-- Варіант 1: Повзунки -->
+      <div id="cards-slidersBlock">
+        <p class="hint">В дужках вказана ймовірність випадіння</p>
+        <br>
+        <div class="sliders">
+          <div class="slider-row"><div><label for="cards-common">Звичайні (67%)</label><input id="cards-common" class="cards-common" type="range" min="0" max="18" value="0"></div><div class="count" id="cards-commonCount">0 / 18</div></div>
+          <div class="slider-row"><div><label for="cards-rare">Рідкісні (20%)</label><input id="cards-rare" class="cards-rare" type="range" min="0" max="13" value="0"></div><div class="count" id="cards-rareCount">0 / 13</div></div>
+          <div class="slider-row"><div><label for="cards-epi">Епічні (10%)</label><input id="cards-epi" class="cards-epic" type="range" min="0" max="10" value="0"></div><div class="count" id="cards-epiCount">0 / 10</div></div>
+          <div class="slider-row"><div><label for="cards-leg">Легендарні (3%)</label><input id="cards-leg" class="cards-legendary" type="range" min="0" max="7" value="0"></div><div class="count" id="cards-legCount">0 / 7</div></div>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- Варіант 2: Ілюстрована колекція -->
+      <div id="cards-gridBlock" class="mode-block-inactive">
+        <div class="drop-rates-bar" style="margin-top:0; padding-top:0; border-top:0; margin-bottom:12px;">
+          <span class="drop-rate-chip"><span class="drop-rate-dot" style="background:#7acb83"></span><span>Звичайна:</span><strong>67%</strong></span>
+          <span class="drop-rate-chip"><span class="drop-rate-dot" style="background:#67baff"></span><span>Рідкісна:</span><strong>20%</strong></span>
+          <span class="drop-rate-chip"><span class="drop-rate-dot" style="background:#e36bd5"></span><span>Епічна:</span><strong>10%</strong></span>
+          <span class="drop-rate-chip"><span class="drop-rate-dot" style="background:#f2a340"></span><span>Легендарна:</span><strong>3%</strong></span>
+        </div>
+        <p class="hint" style="margin-bottom:12px;">Натисніть на картку, щоб змінити статус, або відкрийте деталі через «⋮» чи довге натискання.</p>
+        <div id="cards-visualGrid" class="cards-grid-3"></div>
+      </div>
+
+      <div id="cards-collected" style="margin-top: 14px;">Зібрано: 0 / 48</div>
+    </section>
+
+    <section class="panel">
+      <h2>Бюджет:</h2>
+      <div class="budget-row">
+        <input id="cards-budget" class="budget-compact" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Бюджет у купонах">
+        <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon koupon-icon-lg" aria-hidden="true">
+      </div>
+      <p class="hint">Купівля — 20 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">. Продаж дубліката — 5 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Ймовірність зібрати повну колекцію*</h2>
+      <p class="hint">*За умови, що ви кожного разу продаєте дублікати, а отримані кошти вкладаєте в нову покупку</p>
+      <p class="stats" id="cards-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
+      <div class="graph-wrap">
+        <svg id="cards-chart" class="calc-svg" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення колекції карток залежно від кількості купівель">
+          <g id="cards-plot"></g>
+        </svg>
+      </div>
+      <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.</div>
+      <br>
+      <h2>Прогнозована кількість покупок</h2>
+      <p class="stats" id="cards-newItemInfo">До отримання нової картки: <b>1 шт.</b> (20 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">)</p>
+      <p class="stats" id="cards-meanInfo">До завершення колекції: <b>—</b></p>
+    </section>
+  </div>
+
+  <!-- ВКЛАДКА 3: ПРЕДМЕТИ -->
+  <div id="tabPanelItems" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnItems" hidden>
+<section class="art-header-note">
+<details><summary>Інструкція</summary>
+      <p>В Аномальній Зоні безліч чудернацьких, таємничих, загадкових, корисних та не дуже предметів, один погляд на які пробуджує в сталкерах відчуття дежавю. Повний каталог можна побачити на <b>stalker.wiki</b>, а цей інструмент дозволить відстежувати ваш прогрес і спрогнозувати повне завершення колекції.</p><br>
+<p>Для розрахунку:</p>
+<ul>
+    <li><p>Введіть свій прогрес</p></li>
+    <li><p>Введіть свій бюджет</p></li>
+    <li><p>Перегляньте графік ймовірності</p></li>
+    <li><p>За потреби перетягуйте лінію для корегування розрахунків</p></li>
+</ul>
+    </details>  
+    </section>
+
+
+
+    <section class="panel">
+      <h2>Вже зібрано:</h2>
+      <p class="hint">В дужках вказана ймовірність випадіння</p>
+      <br>
+      <div class="sliders">
+        <div class="slider-row"><div><label for="items-common">Звичайні (53%)</label><input id="items-common" class="items-common" type="range" min="0" max="12" value="0"></div><div class="count" id="items-commonCount">0 / 12</div></div>
+        <div class="slider-row"><div><label for="items-uncommon">Незвичайні (20%)</label><input id="items-uncommon" class="items-uncommon" type="range" min="0" max="14" value="0"></div><div class="count" id="items-uncommonCount">0 / 14</div></div>
+        <div class="slider-row"><div><label for="items-rare">Рідкісні (15%)</label><input id="items-rare" class="items-rare" type="range" min="0" max="22" value="0"></div><div class="count" id="items-rareCount">0 / 22</div></div>
+        <div class="slider-row"><div><label for="items-epi">Епічні (9%)</label><input id="items-epi" class="items-epic" type="range" min="0" max="31" value="0"></div><div class="count" id="items-epiCount">0 / 31</div></div>
+        <div class="slider-row"><div><label for="items-leg">Легендарні (3%)</label><input id="items-leg" class="items-legendary" type="range" min="0" max="23" value="0"></div><div class="count" id="items-legCount">0 / 23</div></div>
+      </div>
+      <div id="items-collected" style="margin-top: 12px;">Зібрано: 0 / 102</div>
+    </section>
+
+    <section class="panel">
+      <h2>Бюджет:</h2>
+      <div class="budget-row">
+        <input id="items-budget" class="budget-compact" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Бюджет у купонах">
+        <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon koupon-icon-lg" aria-hidden="true">
+      </div>
+      <p class="hint">Купівля — 20 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">. Продаж дубліката — 5 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Ймовірність зібрати повну колекцію*</h2>
+      <p class="hint">*За умови, що ви кожного разу продаєте дублікати, а отримані кошти вкладаєте в нову покупку</p>
+      <p class="stats" id="items-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
+      <div class="graph-wrap">
+        <svg id="items-chart" class="calc-svg" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення колекції предметів залежно від кількості купівель">
+          <g id="items-plot"></g>
+        </svg>
+      </div>
+      <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.</div>
+      <br>
+      <h2>Прогнозована кількість покупок</h2>
+      <p class="stats" id="items-newItemInfo">До отримання нового предмета: <b>1 шт.</b> (20 <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">)</p>
+      <p class="stats" id="items-meanInfo">До завершення колекції: <b>—</b></p>
+    </section>
+  </div>
+
+  <!-- ВКЛАДКА 4: СВОЯ КОЛЕКЦІЯ -->
+  <div id="tabPanelCustom" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCustom" hidden>
+<section class="art-header-note">
+<details><summary>Інформація</summary>
+      <p>Це інструмент аналогічний для попередніх, але дозволяє створити свою колекцію і превірити точність моделі. Використовуйте покрокові інструкції.</p><br>
+<p>Автор буде вдячний за зворотній зв'язок:</p>
+<p><a href="https://stalker.wiki/@e.gregor" target="_blank" rel="noopener noreferrer">Кабінет асп. Григорука</a></p>
+<p><a href="https://t.me/EmilGregorChannel" target="_blank" rel="noopener noreferrer">Канал зв'язку</a></p><br>
+    </details>  
+    </section>
+    <section class="panel">
+      <h2>Налаштування колекції:</h2>
+      <p class="hint">Додайте до 8 категорій, вкажіть кількість предметів у кожній та шанс випадіння у відсотках (можна ввести дроби через крапку або кому, або залишити поля пустими для авторозрахунку).</p>
+      <br>
+      <div class="cat-toolbar">
+        <div class="cat-counter" id="custom-catSummary">Категорій: 1 / 8 · Всього предметів: 10</div>
+        <div class="btn-group">
+          <button id="custom-removeCatBtn" class="btn-sm" type="button" title="Видалити останню категорію">−</button>
+          <button id="custom-addCatBtn" class="btn-sm" type="button" title="Додати нову категорію">+</button>
+        </div>
+      </div>
+
+      <div id="custom-catList" class="custom-cat-list"></div>
+
+      <div id="custom-chanceNotice" class="notice-box" hidden>
+        <div id="custom-chanceNoticeText"></div>
+        <div id="custom-chanceNoticeActions" class="notice-actions">
+          <button id="custom-editChanceBtn" class="btn-sm btn-secondary" type="button">Відредагувати</button>
+          <button id="custom-normalizeChanceBtn" class="btn-sm btn-accent" type="button">Нормалізувати</button>
+          <button id="custom-minOneChanceBtn" class="btn-sm btn-accent" type="button" hidden>Мін. 1%</button>
+          <button id="custom-fractionalChanceBtn" class="btn-sm btn-secondary" type="button" hidden>Дробові %</button>
+        </div>
+      </div>
+
+      <div class="btn-group" style="margin-top:14px">
+        <button id="custom-confirmBtn" type="button">Затвердити</button>
+      </div>
+    </section>
+
+    <section id="custom-collectedPanel" class="panel subpanel-disabled">
+      <h2>Вже зібрано:</h2>
+      <p class="hint" id="custom-collectedHint">Спочатку налаштуйте та затвердіть колекцію вище.</p>
+      <br>
+      <div id="custom-sliders" class="sliders"></div>
+      <div id="custom-collected" style="margin-top: 12px;">Зібрано: 0 / 10</div>
+    </section>
+
+    <section id="custom-budgetPanel" class="panel subpanel-disabled">
+      <h2>Бюджет та умови купівлі:</h2>
+      <div class="inputs">
+        <div>
+          <label class="field" for="custom-budget">Ваш бюджет</label>
+          <div class="budget-row" style="margin-top:6px">
+            <input id="custom-budget" class="budget-compact" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+            <img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon koupon-icon-lg" aria-hidden="true">
+          </div>
+        </div>
+        <label class="field">Ціна купівлі (<img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">)
+          <input id="custom-buy" type="number" min="1" step="1" inputmode="numeric" value="20" placeholder="Ціна купівлі">
+        </label>
+      </div>
+
+      <div class="radio-group" role="radiogroup" aria-label="Кількість шансів за ціну купівлі">
+        <label class="radio-option">
+          <input type="radio" name="custom-buyMode" id="custom-modeSingle" value="single" checked>
+          <span>1 шанс</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="custom-buyMode" id="custom-modePack" value="pack">
+          <span>Інше</span>
+        </label>
+      </div>
+
+      <div class="inputs">
+        <label class="field">Шансів / витягувань за цю ціну
+          <input id="custom-packSize" type="number" min="2" step="1" inputmode="numeric" value="10" placeholder="Кількість шансів" disabled>
+        </label>
+        <label class="field">Продаж дубліката (<img src="https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg" alt="" class="koupon-icon" aria-hidden="true">, якщо пусто — 0)
+          <input id="custom-sell" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </label>
+      </div>
+
+      <p class="hint" id="custom-economyHint">Якщо ціна продажу дубліката порожня, дублікати не продаються (0). У режимі «Інше» купівля йде паками, а продаж дубліката недоступний.</p>
+
+      <div class="btn-group" style="margin-top:14px">
+        <button id="custom-calcBtn" type="button">Розрахувати</button>
+      </div>
+    </section>
+
+    <section id="custom-resultPanel" class="panel subpanel-disabled">
+      <h2>Ймовірність зібрати повну колекцію*</h2>
+      <p class="hint" id="custom-graphHint">*Натисніть «Розрахувати» після налаштування колекції. Далі повзунки та графік оновлюватимуться автоматично.</p>
+      <p class="stats" id="custom-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
+      <div class="graph-wrap">
+        <svg id="custom-chart" class="calc-svg" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення власної колекції">
+          <g id="custom-plot"></g>
+        </svg>
+      </div>
+      <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.</div>
+      <br>
+      <h2>Прогнозована кількість покупок</h2>
+      <p class="stats" id="custom-newItemInfo">До отримання нового предмета: <b>—</b></p>
+      <p class="stats" id="custom-meanInfo">До завершення колекції: <b>—</b></p>
+    </section>
+  </div>
+
+  <!-- СПІЛЬНІ СЕКЦІЇ -->
+  <section class="panel">
+    <h2>Інформація</h2>
+    <p class="hint">
+      Оцінка ймовірностей для вкладок <b>Картки</b>, <b>Предмети</b> та <b>Своя колекція</b> побудована методом Монте-Карло (6000 симуляцій), а для вкладки <b>Артефакти</b> — точним комбінаторним розрахунком за шансами рідкостей.<br><br>
+Зображення взяті з онлайн-ресурсу <b>stalker.wiki</b>
 <br><br>
-Вкажіть, які картки або предмети в вас є і який ваш бюджет, а система оцінить ваші шанси зібрати повну колекцію.
-</div>
-<br>
-
-<div class="tabs" role="tablist" aria-label="Вибір розділу">
-  <button id="tabBtnCards" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="tabPanelCards">Картки</button>
-  <button id="tabBtnItems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelItems">Предмети</button>
-  <button id="tabBtnCustom" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanelCustom">Своя колекція</button>
-</div>
-
-<!-- ВКЛАДКА 1: КАРТКИ -->
-<div id="tabPanelCards" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCards">
-  <section class="panel">
-    <h2>Вже зібрано:</h2>
-    <p class="hint">В дужках вказана ймовірність випадіння</p>
-    <br>
-    <div class="sliders">
-      <div class="slider-row"><div><label for="cards-common">Звичайні (67%)</label><input id="cards-common" class="cards-common" type="range" min="0" max="18" value="0"></div><div class="count" id="cards-commonCount">0 / 18</div></div>
-      <div class="slider-row"><div><label for="cards-rare">Рідкісні (20%)</label><input id="cards-rare" class="cards-rare" type="range" min="0" max="13" value="0"></div><div class="count" id="cards-rareCount">0 / 13</div></div>
-      <div class="slider-row"><div><label for="cards-epi">Епічні (10%)</label><input id="cards-epi" class="cards-epic" type="range" min="0" max="10" value="0"></div><div class="count" id="cards-epiCount">0 / 10</div></div>
-      <div class="slider-row"><div><label for="cards-leg">Легендарні (3%)</label><input id="cards-leg" class="cards-legendary" type="range" min="0" max="7" value="0"></div><div class="count" id="cards-legCount">0 / 7</div></div>
-    </div>
-    <div id="cards-collected" style="margin-top: 12px;">Зібрано: 0 / 48</div>
-  </section>
-
-  <section class="panel">
-    <h2>Бюджет:</h2>
-    <div class="inputs">
-      <input id="cards-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="Введіть кількість купонів">
-    </div>
-    <p class="hint">Купівля - 20 купонів. Продаж дубліката - 5 купонів.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Ймовірність зібрати повну колекцію*</h2>
-    <p class="hint">*За умови, що ви кожного разу продаєте дублікати, а отримані гроші вкладаєте в нову покупку</p>
-    <p class="stats" id="cards-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
-    <div class="graph-wrap">
-      <svg id="cards-chart" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення колекції карток залежно від кількості купівель">
-        <g id="cards-plot"></g>
-      </svg>
-    </div>
-    <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.<br>Графік залишається точним в діапазоні до 10000 спроб.</div>
-    <br>
-    <h2>Прогнозована кількість покупок</h2>
-    <p class="stats" id="cards-newItemInfo">До отримання нової картки: <b>1 шт.</b> (20 купонів)</p>
-    <p class="stats" id="cards-meanInfo">До завершення колекції: <b>—</b></p>
-  </section>
-</div>
-
-<!-- ВКЛАДКА 2: ПРЕДМЕТИ -->
-<div id="tabPanelItems" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnItems" hidden>
-  <section class="panel">
-    <h2>Вже зібрано:</h2>
-    <p class="hint">В дужках вказана ймовірність випадіння</p>
-    <br>
-    <div class="sliders">
-      <div class="slider-row"><div><label for="items-common">Звичайні (53%)</label><input id="items-common" class="items-common" type="range" min="0" max="12" value="0"></div><div class="count" id="items-commonCount">0 / 12</div></div>
-      <div class="slider-row"><div><label for="items-uncommon">Незвичайні (20%)</label><input id="items-uncommon" class="items-uncommon" type="range" min="0" max="14" value="0"></div><div class="count" id="items-uncommonCount">0 / 14</div></div>
-      <div class="slider-row"><div><label for="items-rare">Рідкісні (15%)</label><input id="items-rare" class="items-rare" type="range" min="0" max="22" value="0"></div><div class="count" id="items-rareCount">0 / 22</div></div>
-      <div class="slider-row"><div><label for="items-epi">Епічні (9%)</label><input id="items-epi" class="items-epic" type="range" min="0" max="31" value="0"></div><div class="count" id="items-epiCount">0 / 31</div></div>
-      <div class="slider-row"><div><label for="items-leg">Легендарні (3%)</label><input id="items-leg" class="items-legendary" type="range" min="0" max="23" value="0"></div><div class="count" id="items-legCount">0 / 23</div></div>
-    </div>
-    <div id="items-collected" style="margin-top: 12px;">Зібрано: 0 / 102</div>
-  </section>
-
-  <section class="panel">
-    <h2>Бюджет:</h2>
-    <div class="inputs">
-      <input id="items-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="Введіть кількість купонів">
-    </div>
-    <p class="hint">Купівля - 20 купонів. Продаж дубліката - 5 купонів.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Ймовірність зібрати повну колекцію*</h2>
-    <p class="hint">*За умови, що ви кожного разу продаєте дублікати, а отримані гроші вкладаєте в нову покупку</p>
-    <p class="stats" id="items-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
-    <div class="graph-wrap">
-      <svg id="items-chart" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення колекції предметів залежно від кількості купівель">
-        <g id="items-plot"></g>
-      </svg>
-    </div>
-    <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.<br>Графік залишається точним в діапазоні до 10000 спроб.</div>
-    <br>
-    <h2>Прогнозована кількість покупок</h2>
-    <p class="stats" id="items-newItemInfo">До отримання нового предмета: <b>1 шт.</b> (20 купонів)</p>
-    <p class="stats" id="items-meanInfo">До завершення колекції: <b>—</b></p>
-  </section>
-</div>
-
-<!-- ВКЛАДКА 3: СВОЯ КОЛЕКЦІЯ -->
-<div id="tabPanelCustom" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCustom" hidden>
-  <section class="panel">
-    <h2>Налаштування колекції:</h2>
-    <p class="hint">Додайте до 8 категорій, вкажіть кількість предметів у кожній та шанс випадіння у відсотках (можна ввести дроби через крапку або кому, або залишити поля пустими для авторозрахунку).</p>
-    <br>
-    <div class="cat-toolbar">
-      <div class="cat-counter" id="custom-catSummary">Категорій: 1 / 8 · Всього предметів: 10</div>
-      <div class="btn-group">
-        <button id="custom-removeCatBtn" class="btn-sm" type="button" title="Видалити останню категорію">−</button>
-        <button id="custom-addCatBtn" class="btn-sm" type="button" title="Додати нову категорію">+</button>
-      </div>
-    </div>
-
-    <div id="custom-catList" class="custom-cat-list"></div>
-
-    <div id="custom-chanceNotice" class="notice-box" hidden>
-      <div id="custom-chanceNoticeText"></div>
-      <div id="custom-chanceNoticeActions" class="notice-actions">
-        <button id="custom-editChanceBtn" class="btn-sm btn-secondary" type="button">Відредагувати</button>
-        <button id="custom-normalizeChanceBtn" class="btn-sm btn-accent" type="button">Нормалізувати</button>
-        <button id="custom-minOneChanceBtn" class="btn-sm btn-accent" type="button" hidden>Мін. 1%</button>
-        <button id="custom-fractionalChanceBtn" class="btn-sm btn-secondary" type="button" hidden>Дробові %</button>
-      </div>
-    </div>
-
-    <div class="btn-group" style="margin-top:14px">
-      <button id="custom-confirmBtn" type="button">Затвердити</button>
-    </div>
-  </section>
-
-  <section id="custom-collectedPanel" class="panel subpanel-disabled">
-    <h2>Вже зібрано:</h2>
-    <p class="hint" id="custom-collectedHint">Спочатку налаштуйте та затвердіть колекцію вище.</p>
-    <br>
-    <div id="custom-sliders" class="sliders"></div>
-    <div id="custom-collected" style="margin-top: 12px;">Зібрано: 0 / 10</div>
-  </section>
-
-  <section id="custom-budgetPanel" class="panel subpanel-disabled">
-    <h2>Бюджет та умови купівлі:</h2>
-    <div class="inputs">
-      <label class="field">Ваш бюджет
-        <input id="custom-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="Введіть бюджет">
-      </label>
-      <label class="field">Ціна купівлі
-        <input id="custom-buy" type="number" min="1" step="1" inputmode="numeric" value="20" placeholder="Ціна купівлі">
-      </label>
-    </div>
-
-    <div class="radio-group" role="radiogroup" aria-label="Кількість шансів за ціну купівлі">
-      <label class="radio-option">
-        <input type="radio" name="custom-buyMode" id="custom-modeSingle" value="single" checked>
-        <span>1 шанс</span>
-      </label>
-      <label class="radio-option">
-        <input type="radio" name="custom-buyMode" id="custom-modePack" value="pack">
-        <span>Інше</span>
-      </label>
-    </div>
-
-    <div class="inputs">
-      <label class="field">Шансів / витягувань за цю ціну
-        <input id="custom-packSize" type="number" min="2" step="1" inputmode="numeric" value="10" placeholder="Кількість шансів" disabled>
-      </label>
-      <label class="field">Продаж дубліката (якщо не вказано — 0)
-        <input id="custom-sell" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
-      </label>
-    </div>
-
-    <p class="hint" id="custom-economyHint">Якщо ціна продажу дубліката порожня, дублікати не продаються (0). У режимі «Інше» купівля йде паками, а продаж дубліката недоступний.</p>
-
-    <div class="btn-group" style="margin-top:14px">
-      <button id="custom-calcBtn" type="button">Розрахувати</button>
-    </div>
-  </section>
-
-  <section id="custom-resultPanel" class="panel subpanel-disabled">
-    <h2>Ймовірність зібрати повну колекцію*</h2>
-    <p class="hint" id="custom-graphHint">*Натисніть «Розрахувати» після налаштування колекції. Далі повзунки та графік оновлюватимуться автоматично.</p>
-    <p class="stats" id="custom-selectedInfo">Придбано штук: 0 · Ймовірність: 0.0%</p>
-    <div class="graph-wrap">
-      <svg id="custom-chart" viewBox="0 0 760 350" role="img" aria-label="Графік імовірності завершення власної колекції">
-        <g id="custom-plot"></g>
-      </svg>
-    </div>
-    <div class="small">Перетягуйте вертикальну лінію на графіку, щоб змінити кількість покупок. Бюджет перераховується автоматично.<br>Графік залишається точним в діапазоні до 10000 спроб.</div>
-    <br>
-    <h2>Прогнозована кількість покупок</h2>
-    <p class="stats" id="custom-newItemInfo">До отримання нового предмета: <b>—</b></p>
-    <p class="stats" id="custom-meanInfo">До завершення колекції: <b>—</b></p>
-  </section>
-</div>
-
-<!-- СПІЛЬНІ СЕКЦІЇ -->
-<section class="panel">
-<h2>Інформація</h2>
-<p class="hint">Оцінка побудована методом Монте-Карло (6000 симуляцій). Після завершення колекції калькулятор продовжує враховувати наступні купівлі та продаж дублікатів.<br><br>
-
-Автор: аспірант Григорук Е.П. <s>— співробітник НТЦ «Малахіт»</s><br><br>
-<b>УВАГА! НДІЧАЗ немає жодного стосунку до розробки представленого інструменту</b>
-</p><br>
-<h2>Корисні джерела:</h2>
+      Автор: аспірант Григорук Е.С. <s>— співробітник НТЦ «Малахіт»</s><br><br>
+      <b>УВАГА! НДІЧАЗ немає жодного стосунку до розробки представленого інструменту</b>
+    </p><br>
+    <h2>Корисні джерела:</h2>
 <a href="https://stalker.wiki/invite/e.gregor" target="_blank" rel="noopener noreferrer" class="subscribe-btn">
   Запрошення на STALKER.WIKI*
 </a><br>
@@ -318,7 +1278,16 @@ details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padd
 <div class="small">*Заходьте, реєструйтесь, в полі «Хто тебе запросив?» вкажіть <b>E.Gregor</b><br>Також додавайтесь в друзі (<a href="https://stalker.wiki/@e.gregor" target="_blank" rel="noopener noreferrer">Кабінет асп. Григорука</a>) та напишіть свої враження чи/та зауваження щодо цього інструменту</div>
 <hr>
 <details>
-  <summary><b>v1.2</b></summary>
+  <summary><b>v1.3</b></summary>
+<p><b>v1.3</b></p>
+  <ul>
+    <li>Доданий калькулятор <b>АРТЕФАКТІВ</b></li>
+    <li>Калькулятор карток має ілюстрований варіант з посиланнями на детальні архівні файли НДІЧАЗ</li>
+    <li>Додані лічильник для кожної вкладки</li>
+    <li>Додані інструкції</li>
+    <li>Інші виправлення</li>
+  </ul>  
+
 <p><b>v1.2</b></p>
   <ul>
     <li>Калькулятор запа'мятовує останні введені дані, не потрібно встановлювати положення повзунків «з нуля» (але симуляція при кожному запуску оновлюється, тому суми можуть дещо відрізнятися) </li>
@@ -336,45 +1305,50 @@ details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padd
   <p><b>v1.0 </b>Базовий функціонал</p>
 </details></section>
 
-<!-- Пасхалка -->
-<button id="eggTrigger" type="button" aria-label="Пасхалка">🥚</button>
+  <!-- Пасхалка -->
+  <button id="eggTrigger" type="button" aria-label="Пасхалка">🥚</button>
+  <div id="eggOverlay">
+    <canvas id="eggCanvas" width="80" height="98"></canvas>
+  </div>
+</main>
 
-<div id="eggOverlay">
-  <canvas id="eggCanvas" width="80" height="98"></canvas>
+<!-- Закріплений нижній лічильник -->
+<div class="fixed-bottom-bar" id="fixedBottomBar" hidden>
+  <div class="fixed-bottom-inner" id="globalBottomCounter"></div>
 </div>
 
-<style>
-  #eggOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: grid;
-    place-items: center;
-    background: rgba(0, 0, 0, .55);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .2s ease, visibility .2s;
-  }
+<!-- Модальне вікно деталей артефакту -->
+<div class="modal-backdrop" id="artDetailModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
+    <button class="close-btn" id="artModalCloseBtn" type="button" aria-label="Закрити">✕</button>
+    <div class="modal-hero">
+      <img class="modal-art-img" id="artModalImg" src="" alt="" />
+      <h2 id="artModalTitle"></h2>
+      <div class="modal-meta" id="artModalMeta"></div>
+    </div>
+    <div class="stat-list" id="artModalStats"></div>
+    <div class="modal-actions">
+      <a class="btn-learn-more" id="artModalArticleLink" href="#" target="_blank" rel="noopener noreferrer">Дізнатися більше</a>
+    </div>
+  </div>
+</div>
 
-  #eggOverlay.show {
-    opacity: 1;
-    visibility: visible;
-  }
+<!-- Модальне вікно деталей картки -->
+<div class="modal-backdrop" id="cardDetailModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <button class="close-btn" id="cardModalCloseBtn" type="button" aria-label="Закрити">✕</button>
+    <div class="modal-hero">
+      <img class="modal-card-img" id="cardModalImg" src="" alt="" />
+      <h2 id="cardModalTitle"></h2>
+      <div class="modal-meta" id="cardModalMeta"></div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn-learn-more" id="cardModalFileLink" href="#" target="_blank" rel="noopener noreferrer">Переглянути файл</a>
+    </div>
+  </div>
+</div>
 
-  #eggCanvas {
-    width: min(78vw, 440px);
-    max-height: 78vh;
-    height: auto;
-    image-rendering: pixelated;
-    transform: scale(.85);
-    transition: transform .2s ease;
-  }
-
-  #eggOverlay.show #eggCanvas {
-    transform: scale(1);
-  }
-</style>
-
+<!-- Скрипт пасхалки -->
 <script>
 (() => {
   const trigger = document.getElementById('eggTrigger');
@@ -382,7 +1356,6 @@ details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padd
   const canvas = document.getElementById('eggCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Палітра кольорів
   const palette = [
     '#00000000',
     '#efd3cb','#d98879','#b19b8f','#b48174','#cb7a6d',
@@ -400,7 +1373,6 @@ details[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line);padd
     '#050000','#000101','#000000'
   ];
 
-  // Піксельна матриця 80 × 98
   const pixels = `
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_AAAAABAo12222rABAAAAA___AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAi_ABBy4333xgdddhz3323rBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_AAWx5zddcdcT
@@ -483,18 +1455,15 @@ hhdddnqqssv453WBBAAAAAAAAAABH2554xvqhdddggggqqqv4rA_AAAAAAAAAAAAAAAAAAAAAA_Ai587
 AAAAAAAAAAAAAv85778777777671A_AAAAAAAAAA
   `;
 
-  const alphabet =
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const imageData = ctx.createImageData(80, 98);
+  const cleanPixels = pixels.replace(/\s/g, '');
 
   for (let i = 0; i < 80 * 98; i++) {
-    const colorIndex = alphabet.indexOf(pixels.replace(/\s/g, '')[i]);
+    const colorIndex = alphabet.indexOf(cleanPixels[i]);
     if (colorIndex <= 0) continue;
-
     const color = palette[colorIndex];
     const offset = i * 4;
-
     imageData.data[offset] = parseInt(color.slice(1, 3), 16);
     imageData.data[offset + 1] = parseInt(color.slice(3, 5), 16);
     imageData.data[offset + 2] = parseInt(color.slice(5, 7), 16);
@@ -504,11 +1473,9 @@ AAAAAAAAAAAAAv85778777777671A_AAAAAAAAAA
   ctx.putImageData(imageData, 0, 0);
 
   let timer;
-
   trigger.addEventListener('click', () => {
     clearTimeout(timer);
     overlay.classList.add('show');
-
     timer = setTimeout(() => {
       overlay.classList.remove('show');
     }, 5000);
@@ -516,6 +1483,7 @@ AAAAAAAAAAAAAv85778777777671A_AAAAAAAAAA
 })();
 </script>
 
+<!-- Основний скрипт застосунку -->
 <script>
 (() => {
 'use strict';
@@ -527,23 +1495,26 @@ const DEFAULT_BUY = 20;
 const DEFAULT_SELL = 5;
 const TRIALS = 6000;
 const MAX_DRAWS = 10000;
-const STORAGE_KEY = 'stalker_collector_calc_v3';
+const STORAGE_KEY = 'stalker_collector_calc_v4';
+const ARTIFACTS_STORAGE_KEY = 'stalker2_artifact_collection_v5';
 
 const CUSTOM_PALETTE = [
-  '#b6c2d1', // 1 - світло-сірий
-  '#67baff', // 2 - голубий
-  '#e36bd5', // 3 - фуксія
-  '#f2555a', // 4 - яскраво-червоний
-  '#f2a340', // 5 - помаранчевий
-  '#6fd69b', // 6 - м'ятно-зелений
-  '#a985ff', // 7 - бузково-фіолетовий
-  '#ffd166'  // 8 - пісочно-жовтий
+  '#b6c2d1',
+  '#67baff',
+  '#e36bd5',
+  '#f2555a',
+  '#f2a340',
+  '#6fd69b',
+  '#a985ff',
+  '#ffd166'
 ];
 
 const $ = id => document.getElementById(id);
 const W = 760, H = 350, L = 54, R = 18, T = 18, B = 48;
 const pw = W - L - R, ph = H - T - B;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const KOUPON_ICON_HTML = '<img src=\"https://stalker.wiki/assets/images/tooltip-icons/icon_koupon.svg\" alt=\"\" class=\"koupon-icon\" aria-hidden=\"true\">';
 
 function intValue(el) {
   const v = Number(el.value);
@@ -582,12 +1553,29 @@ const savedAll = loadSavedState();
 function persistAll() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAll));
-  } catch {
-    // Ігноруємо обмеження localStorage у закритому режимі
-  }
+  } catch {}
 }
 
-// Метод найбільших залишків (Гамільтона) для приведення ваг до цілих одиниць із сумою targetSum
+// =========================================================
+// ГЛОБАЛЬНИЙ НИЖНІЙ ЛІЧИЛЬНИК
+// =========================================================
+const fixedBottomBarEl = $('fixedBottomBar');
+const globalBottomCounterEl = $('globalBottomCounter');
+let activeTabIndex = -1;
+
+function updateBottomCounter(tabIdx, current, total) {
+  if (activeTabIndex !== tabIdx) return;
+  if (activeTabIndex < 0) {
+    fixedBottomBarEl.hidden = true;
+    return;
+  }
+  fixedBottomBarEl.hidden = false;
+  globalBottomCounterEl.innerHTML = `<span>Зібрано:</span><span class="fixed-bottom-count">${current} / ${total}</span>`;
+}
+
+// =========================================================
+// ДОПОМІЖНІ ФУНКЦІЇ РОЗПОДІЛУ
+// =========================================================
 function distributeIntegers(weights, targetSum, minPerItem = 0) {
   const n = weights.length;
   if (n === 0 || targetSum <= 0) return new Array(n).fill(0);
@@ -620,7 +1608,6 @@ function distributeIntegers(weights, targetSum, minPerItem = 0) {
   return res;
 }
 
-// Нормалізація до 100% з кроком 0.1% (у десятих частках, сума = 1000 = 100.0%)
 function distributeTenths(weights, minTenthsPerItem = 1) {
   const n = weights.length;
   if (n === 0) return { displayTexts: [], exactShares: [] };
@@ -637,8 +1624,6 @@ function distributeTenths(weights, minTenthsPerItem = 1) {
   return { displayTexts, exactShares };
 }
 
-// Розрахунок відображення для авторежиму (коли всі поля шансів пусті або нульові)
-// із компенсацією похибки через найбільшу категорію
 function computeAutoDisplayFromMax(categories) {
   const n = categories.length;
   const maxSum = categories.reduce((a, c) => a + c.max, 0);
@@ -749,7 +1734,787 @@ function computeAutoDisplayFromMax(categories) {
 }
 
 // =========================================================
-// ГЕНЕРАТОР SVG-ГРАФІКА
+// ВКЛАДКА 1: КОЛЕКЦІЯ АРТЕФАКТІВ
+// =========================================================
+function createArtifactsTab(tabIndex) {
+  const ICONS = {
+    bleeding: "https://stalker.wiki/assets/images/tooltip-icons/icon_bleeding.svg",
+    radiation: "https://stalker.wiki/assets/images/tooltip-icons/icon_radiation.svg",
+    radiation_dissipation: "https://stalker.wiki/assets/images/tooltip-icons/icon_radiation.svg",
+    physical: "https://stalker.wiki/assets/images/tooltip-icons/icon_physicalprotection.svg",
+    thermal: "https://stalker.wiki/assets/images/tooltip-icons/icon_thermalprotection.svg",
+    chemical: "https://stalker.wiki/assets/images/tooltip-icons/icon_chemicalprotection.svg",
+    electrical: "https://stalker.wiki/assets/images/tooltip-icons/icon_electricalprotection.svg",
+    stamina: "https://stalker.wiki/assets/images/tooltip-icons/icon_energyregen.svg",
+    durability: "https://stalker.wiki/assets/images/tooltip-icons/icon_durability_universal.svg",
+    weight: "https://stalker.wiki/assets/images/tooltip-icons/icon_weight.svg",
+    up: "https://stalker.wiki/assets/images/tooltip-icons/up.svg",
+    down: "https://stalker.wiki/assets/images/tooltip-icons/down.svg"
+  };
+
+  const STAT_LABELS = [
+    { key: "radiation", label: "Вплив радіації" },
+    { key: "radiation_dissipation", label: "Розсіяння радіації" },
+    { key: "bleeding", label: "Опір кровотечі" },
+    { key: "physical", label: "Фізичний захист" },
+    { key: "thermal", label: "Термозахист" },
+    { key: "chemical", label: "Хімзахист" },
+    { key: "electrical", label: "Електрозахист" },
+    { key: "stamina", label: "Витривалість" },
+    { key: "durability", label: "Міцність екіпіровки" },
+    { key: "weight", label: "Вага" }
+  ];
+
+  const DIFFICULTIES = [
+    { id: "Новачок", label: "Новачок", icon: "https://stalker2map.com/storage/media/2026/08/8d/67633e27-diff-rookie.png" },
+    { id: "Сталкер", label: "Сталкер", icon: "https://stalker2map.com/storage/media/2026/08/46/3a363027-diff-stalker.png" },
+    { id: "Ветеран", label: "Ветеран", icon: "https://stalker2map.com/storage/media/2026/08/a7/01a35b4e-diff-veteran.png" },
+    { id: "Майстер", label: "Майстер", icon: "https://stalker2map.com/storage/media/2026/08/9f/4983faa8-diff-master.png" }
+  ];
+
+  const DROP_CHANCES = {
+    "Новачок": { "Звичайний": 80.0, "Незвичайний": 20.0, "Рідкісний": 0.0, "Легендарний": 0.0 },
+    "Сталкер": { "Звичайний": 50.0, "Незвичайний": 48.0, "Рідкісний": 1.9, "Легендарний": 0.1 },
+    "Ветеран": { "Звичайний": 30.0, "Незвичайний": 59.0, "Рідкісний": 10.0, "Легендарний": 1.0 },
+    "Майстер": { "Звичайний": 10.0, "Незвичайний": 65.0, "Рідкісний": 20.0, "Легендарний": 5.0 }
+  };
+
+  const ANOMALY_ORDER = ["Гравітаційні", "Електричні", "Термічні", "Хімічні"];
+  const RARITY_ORDER = ["Звичайний", "Незвичайний", "Рідкісний", "Легендарний"];
+  const RARITY_COLOR = {
+    "Звичайний": "#95a5a6",
+    "Незвичайний": "#3498db",
+    "Рідкісний": "#9b59b6",
+    "Легендарний": "#f1c40f"
+  };
+  const RARITY_CLASS = {
+    "Звичайний": "rarity-ordinary",
+    "Незвичайний": "rarity-unusual",
+    "Рідкісний": "rarity-rare",
+    "Легендарний": "rarity-legendary"
+  };
+
+  const ARTIFACTS = [
+    { id: "компас", name: "Компас", anomaly: "Гравітаційні", rarity: "Легендарний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Compass_artifact.webp", article: "https://stalker.wiki/article/kompas", stats: { radiation: -100, radiation_dissipation: null, bleeding: null, physical: 100, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "слимак", name: "Слимак", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Slug.webp", article: "https://stalker.wiki/article/slymak", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "шмат_мяса", name: "Шмат м'яса", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Meat_Chunk.webp", article: "https://stalker.wiki/article/shmat-miasa", stats: { radiation: -24, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 24, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "арфа", name: "Арфа", anomaly: "Електричні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Cloud_artifact.webp", article: "https://stalker.wiki/article/arfa", stats: { radiation: -60, radiation_dissipation: null, bleeding: 40, physical: null, thermal: null, chemical: null, electrical: 40, stamina: null, durability: null, weight: null } },
+    { id: "батарейка", name: "Батарейка", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Battery.webp", article: "https://stalker.wiki/article/batareika", stats: { radiation: -40, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "бенгальський_вогонь", name: "Бенгальський вогонь", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Sparkler.webp", article: "https://stalker.wiki/article/benhalskyi-vohon", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 40, stamina: null, durability: null, weight: null } },
+    { id: "битий_камінь", name: "Битий камінь", anomaly: "Гравітаційні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Split_Stone.webp", article: "https://stalker.wiki/article/bytyi-kamin", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: 60, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "біфштекс", name: "Біфштекс", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Steak.webp", article: "https://stalker.wiki/article/bifshteks", stats: { radiation: -40, radiation_dissipation: null, bleeding: 40, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "блиск", name: "Блиск", anomaly: "Електричні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Atom.webp", article: "https://stalker.wiki/article/blysk", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 80, stamina: null, durability: null, weight: null } },
+    { id: "брак", name: "Брак", anomaly: "Термічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Baked_Bolts.webp", article: "https://stalker.wiki/article/brak", stats: { radiation: -60, radiation_dissipation: null, bleeding: 40, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "бутон", name: "Бутон", anomaly: "Гравітаційні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Bud.webp", article: "https://stalker.wiki/article/buton", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: 60, thermal: null, chemical: null, electrical: null, stamina: 60, durability: null, weight: null } },
+    { id: "виверт", name: "Виверт", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Wrenched.webp", article: "https://stalker.wiki/article/vyvert", stats: { radiation: null, radiation_dissipation: null, bleeding: null, physical: 40, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "вихор", name: "Вихор", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Sponge.webp", article: "https://stalker.wiki/article/vykhor", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: 20, thermal: null, chemical: null, electrical: null, stamina: 40, durability: null, weight: null } },
+    { id: "вогняна_куля", name: "Вогняна куля", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Fireball.webp", article: "https://stalker.wiki/article/vohniana-kulia", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: 40, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "галька", name: "Галька", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Plane_artifact.webp", article: "https://stalker.wiki/article/halka", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: 20, thermal: null, chemical: null, electrical: null, stamina: 20, durability: null, weight: null } },
+    { id: "гіперкуб", name: "Гіперкуб", anomaly: "Термічні", rarity: "Легендарний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Ring_Omnipotence.webp", article: "https://stalker.wiki/article/hiperkub", stats: { radiation: -100, radiation_dissipation: null, bleeding: 100, physical: null, thermal: 100, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "граві", name: "Граві", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Gravy.webp", article: "https://stalker.wiki/article/hravi", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "гребінь", name: "Гребінь", anomaly: "Електричні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Crystal_Glass.webp", article: "https://stalker.wiki/article/hrebin", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: 80, durability: null, weight: null } },
+    { id: "грозова_ягода", name: "Грозова ягода", anomaly: "Електричні", rarity: "Легендарний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Dope.webp", article: "https://stalker.wiki/article/hrozova-iahoda", stats: { radiation: -100, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: 100, durability: null, weight: null } },
+    { id: "дзиґа", name: "Дзиґа", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Burnt_Hunk.webp", article: "https://stalker.wiki/article/dzyga", stats: { radiation: null, radiation_dissipation: 40, bleeding: 40, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "душа", name: "Душа", anomaly: "Електричні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Soul.webp", article: "https://stalker.wiki/article/dusha", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: 60, durability: null, weight: null } },
+    { id: "золота_рибка", name: "Золота рибка", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Goldfish.webp", article: "https://stalker.wiki/article/zolota-rybka", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "інфузорія", name: "Інфузорія", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Plasticine.webp", article: "https://stalker.wiki/article/infuzoriia", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 60, electrical: null, stamina: null, durability: 60, weight: null } },
+    { id: "камяне_серце", name: "Кам'яне серце", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Stone_Drop.webp", article: "https://stalker.wiki/article/kamiane-sertse", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "каніфоль", name: "Каніфоль", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Trunk.webp", article: "https://stalker.wiki/article/kanifol", stats: { radiation: null, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: 20, durability: null, weight: 20 } },
+    { id: "колобок", name: "Колобок", anomaly: "Хімічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Kolobok.webp", article: "https://stalker.wiki/article/kolobok", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 60, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "колючка", name: "Колючка", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Thorn.webp", article: "https://stalker.wiki/article/koliuchka", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "корона", name: "Корона", anomaly: "Гравітаційні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Graphite_Block.webp", article: "https://stalker.wiki/article/korona", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: 40, thermal: null, chemical: null, electrical: null, stamina: 40, durability: null, weight: null } },
+    { id: "краплі", name: "Краплі", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Drops.webp", article: "https://stalker.wiki/article/krapli", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: 40, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "кристал", name: "Кристал", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Crystal.webp", article: "https://stalker.wiki/article/krystal", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: 40, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "кристальна_колючка", name: "Кристальна колючка", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Crystal_Thorn.webp", article: "https://stalker.wiki/article/krystalna-koliuchka", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "кров_каменю", name: "Кров каменю", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Blood_stone.webp", article: "https://stalker.wiki/article/krov-kameniu", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "кубик_рубика", name: "Кубік Рубіка", anomaly: "Гравітаційні", rarity: "Легендарний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Rubiks_Cube.webp", article: "https://stalker.wiki/article/kubyk-rubika", stats: { radiation: -100, radiation_dissipation: null, bleeding: null, physical: 80, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "ліра", name: "Ліра", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Resin.webp", article: "https://stalker.wiki/article/lira", stats: { radiation: null, radiation_dissipation: null, bleeding: 20, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 20 } },
+    { id: "ліхтар", name: "Ліхтар", anomaly: "Електричні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Thunder_Hedgehog.webp", article: "https://stalker.wiki/article/likhtar", stats: { radiation: null, radiation_dissipation: 60, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 60, stamina: null, durability: null, weight: null } },
+    { id: "мясна_запальничка", name: "М'ясна запальничка", anomaly: "Термічні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Fireworks.webp", article: "https://stalker.wiki/article/miasna-zapalnychka", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: 80, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "магма", name: "Магма", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Hellish_Hedgehog.webp", article: "https://stalker.wiki/article/mahma", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: 40, chemical: null, electrical: null, stamina: null, durability: null, weight: 40 } },
+    { id: "мамине_намисто", name: "Мамине намисто", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Mommy_Beads.webp", article: "https://stalker.wiki/article/mamyne-namysto", stats: { radiation: -60, radiation_dissipation: null, bleeding: 60, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "медуза", name: "Медуза", anomaly: "Гравітаційні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Land_Slug.webp", article: "https://stalker.wiki/article/meduza", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: 40, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "мертва_губка", name: "Мертва губка", anomaly: "Термічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Dead_sponge.webp", article: "https://stalker.wiki/article/mertva-hubka", stats: { radiation: -60, radiation_dissipation: null, bleeding: 60, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "місячне_сяйво", name: "Місячне сяйво", anomaly: "Електричні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Moonlight.webp", article: "https://stalker.wiki/article/misiachne-siaivo", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 60, stamina: null, durability: null, weight: null } },
+    { id: "морська_зірка", name: "Морська зірка", anomaly: "Електричні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Razor.webp", article: "https://stalker.wiki/article/morska-zirka", stats: { radiation: -80, radiation_dissipation: null, bleeding: 60, physical: null, thermal: null, chemical: null, electrical: null, stamina: 60, durability: null, weight: null } },
+    { id: "морський_їжак", name: "Морський їжак", anomaly: "Хімічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Echinus.webp", article: "https://stalker.wiki/article/morskyi-izhak", stats: { radiation: null, radiation_dissipation: 60, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "мухоловка", name: "Мухоловка", anomaly: "Гравітаційні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Hedgehog.webp", article: "https://stalker.wiki/article/mukholovka", stats: { radiation: null, radiation_dissipation: 60, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 60 } },
+    { id: "нічна_зірка", name: "Нічна зірка", anomaly: "Гравітаційні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Nightstar.webp", article: "https://stalker.wiki/article/nichna-zirka", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 80 } },
+    { id: "око", name: "Око", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Eye_artifact.webp", article: "https://stalker.wiki/article/oko", stats: { radiation: null, radiation_dissipation: null, bleeding: null, physical: null, thermal: 40, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "пелюстка", name: "Пелюстка", anomaly: "Термічні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Candle.webp", article: "https://stalker.wiki/article/peliustka", stats: { radiation: -80, radiation_dissipation: null, bleeding: 80, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "плазма", name: "Плазма", anomaly: "Термічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Plasma.webp", article: "https://stalker.wiki/article/plazma", stats: { radiation: null, radiation_dissipation: 60, bleeding: null, physical: null, thermal: 60, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "плівка", name: "Плівка", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Pellicle.webp", article: "https://stalker.wiki/article/plivka", stats: { radiation: null, radiation_dissipation: 80, bleeding: null, physical: null, thermal: null, chemical: 80, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "пліснява", name: "Пліснява", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Kryptonite.webp", article: "https://stalker.wiki/article/plisniava", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 40, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "порожнявка", name: "Порожнявка", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Dummy_artifact.webp", article: "https://stalker.wiki/article/porozhniavka", stats: { radiation: null, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: 40, durability: null, weight: null } },
+    { id: "пружина", name: "Пружина", anomaly: "Гравітаційні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Spring.webp", article: "https://stalker.wiki/article/pruzhyna", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 60 } },
+    { id: "пузир", name: "Пузир", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Acid_Bulb_.webp", article: "https://stalker.wiki/article/puzyr", stats: { radiation: null, radiation_dissipation: 60, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "ріг", name: "Ріг", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Bung.webp", article: "https://stalker.wiki/article/rih", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 40, electrical: null, stamina: null, durability: 40, weight: null } },
+    { id: "рідкий_камінь", name: "Рідкий камінь", anomaly: "Хімічні", rarity: "Легендарний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Liquid_Stone.webp", article: "https://stalker.wiki/article/ridkyi-kamin", stats: { radiation: null, radiation_dissipation: 100, bleeding: null, physical: null, thermal: null, chemical: 100, electrical: null, stamina: null, durability: 100, weight: null } },
+    { id: "сапфір", name: "Сапфір", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/JellyFish_artifact.webp", article: "https://stalker.wiki/article/sapfir", stats: { radiation: null, radiation_dissipation: null, bleeding: 20, physical: null, thermal: null, chemical: null, electrical: null, stamina: 20, durability: null, weight: null } },
+    { id: "слиз", name: "Слиз", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Slime.webp", article: "https://stalker.wiki/article/slyz", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: 40, weight: null } },
+    { id: "слюда", name: "Слюда", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Mica.webp", article: "https://stalker.wiki/article/sliuda", stats: { radiation: null, radiation_dissipation: 40, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "сніданок_туриста", name: "Сніданок туриста", anomaly: "Хімічні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Rosin.webp", article: "https://stalker.wiki/article/snidanok-turysta", stats: { radiation: -60, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 60, electrical: null, stamina: null, durability: 60, weight: null } },
+    { id: "сніжинка", name: "Сніжинка", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Snow_flake.webp", article: "https://stalker.wiki/article/snizhynka", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 40, stamina: null, durability: null, weight: null } },
+    { id: "спалах", name: "Спалах", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Flash.webp", article: "https://stalker.wiki/article/spalakh", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 40, stamina: null, durability: null, weight: null } },
+    { id: "стрибунець", name: "Стрибунець", anomaly: "Хімічні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Bouncy_Ball.webp", article: "https://stalker.wiki/article/strybunets", stats: { radiation: null, radiation_dissipation: 80, bleeding: null, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: null } },
+    { id: "урок_праці", name: "Урок праці", anomaly: "Електричні", rarity: "Незвичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Tow.webp", article: "https://stalker.wiki/article/urok-pratsi", stats: { radiation: -60, radiation_dissipation: null, bleeding: 40, physical: null, thermal: null, chemical: null, electrical: null, stamina: 40, durability: null, weight: null } },
+    { id: "факел", name: "Факел", anomaly: "Термічні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Core.webp", article: "https://stalker.wiki/article/fakel", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: 60, chemical: null, electrical: null, stamina: null, durability: null, weight: 60 } },
+    { id: "черево", name: "Черево", anomaly: "Термічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Glass_artifact.webp", article: "https://stalker.wiki/article/cherevo", stats: { radiation: -40, radiation_dissipation: null, bleeding: 20, physical: null, thermal: null, chemical: null, electrical: null, stamina: null, durability: null, weight: 20 } },
+    { id: "чортів_гриб", name: "Чортів гриб", anomaly: "Хімічні", rarity: "Рідкісний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Devils_Mushroom.webp", article: "https://stalker.wiki/article/chortiv-hryb", stats: { radiation: -80, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 80, electrical: null, stamina: null, durability: 80, weight: null } },
+    { id: "шкаралупа", name: "Шкаралупа", anomaly: "Хімічні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Cotton_Wool.webp", article: "https://stalker.wiki/article/shkaralupa", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: 40, electrical: null, stamina: null, durability: 40, weight: null } },
+    { id: "шоколадка", name: "Шоколадка", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Chocolate.webp", article: "https://stalker.wiki/article/shokoladka", stats: { radiation: -40, radiation_dissipation: null, bleeding: null, physical: null, thermal: null, chemical: null, electrical: 40, stamina: null, durability: null, weight: null } },
+    { id: "щурячий_король", name: "Щурячий король", anomaly: "Електричні", rarity: "Звичайний", image: "https://stalker.wiki/assets/images/pda-prof/thumbs/artifacts/Worm.webp", article: "https://stalker.wiki/article/shchuriachyi-korol", stats: { radiation: null, radiation_dissipation: 40, bleeding: 20, physical: null, thermal: null, chemical: null, electrical: 20, stamina: null, durability: null, weight: null } }
+  ];
+
+  const uaCollator = new Intl.Collator("uk", { sensitivity: "base" });
+  ARTIFACTS.sort((a, b) => {
+    const aIdx = ANOMALY_ORDER.indexOf(a.anomaly);
+    const bIdx = ANOMALY_ORDER.indexOf(b.anomaly);
+    if (aIdx !== bIdx) return aIdx - bIdx;
+    const rA = RARITY_ORDER.indexOf(a.rarity);
+    const rB = RARITY_ORDER.indexOf(b.rarity);
+    if (rA !== rB) return rA - rB;
+    return uaCollator.compare(a.name, b.name);
+  });
+
+  function loadState() {
+    try {
+      const sourceObj = savedAll.artifacts || JSON.parse(localStorage.getItem(ARTIFACTS_STORAGE_KEY) || "null");
+      if (!sourceObj) return { difficulty: "Сталкер", collected: {}, chartRatios: {} };
+      return {
+        difficulty: DIFFICULTIES.some(d => d.id === sourceObj.difficulty) ? sourceObj.difficulty : "Сталкер",
+        collected: sourceObj.collected && typeof sourceObj.collected === "object" ? sourceObj.collected : {},
+        chartRatios: sourceObj.chartRatios && typeof sourceObj.chartRatios === "object" ? sourceObj.chartRatios : {}
+      };
+    } catch {
+      return { difficulty: "Сталкер", collected: {}, chartRatios: {} };
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    savedAll.artifacts = state;
+    persistAll();
+    try {
+      localStorage.setItem(ARTIFACTS_STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function getCollectedCount() {
+    return ARTIFACTS.filter(a => !!state.collected[a.id]).length;
+  }
+
+  function getDropChanceForRarity(difficulty, rarity) {
+    const tier = DROP_CHANCES[difficulty];
+    if (!tier) return 0;
+    const val = tier[rarity];
+    return typeof val === "number" ? val : 0;
+  }
+
+  function normalizeStatForScale(statKey, rawVal) {
+    if (statKey === "radiation") {
+      return { magnitude: Math.min(100, Math.abs(rawVal)), isNegative: true };
+    }
+    return { magnitude: Math.min(100, Math.abs(rawVal)), isNegative: rawVal < 0 };
+  }
+
+  function renderScalePips(magnitude, isNegative) {
+    const clamped = Math.max(0, Math.min(100, magnitude));
+    const fullCount = Math.floor(clamped / 20);
+    const remainder = clamped % 20;
+    const partialRatio = remainder > 0 ? remainder / 20 : 0;
+
+    const brightColor = isNegative ? "var(--red-bright)" : "var(--green-bright)";
+    const dimColor = isNegative ? "rgba(231, 76, 60, 0.35)" : "rgba(46, 204, 113, 0.35)";
+
+    let html = '<div class="pips" aria-hidden="true">';
+    for (let i = 0; i < 5; i++) {
+      let fillPct = 0;
+      let color = brightColor;
+      if (i < fullCount) {
+        fillPct = 100;
+        color = brightColor;
+      } else if (i === fullCount && partialRatio > 0) {
+        fillPct = Math.round(partialRatio * 100);
+        color = dimColor;
+      }
+      html += `<div class="pip"><div class="pip-fill" style="width:${fillPct}%;background:${color};"></div></div>`;
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function computeExactTierCdf(activeTiers, t) {
+    if (t <= 0) return 0;
+    if (activeTiers.length === 0) return 1;
+
+    let total = 0;
+    function dfs(idx, weightSignComb, sumP) {
+      if (idx === activeTiers.length) {
+        const base = 1 - sumP;
+        if (base > 0) {
+          total += weightSignComb * Math.pow(base, t);
+        }
+        return;
+      }
+      const { count, probPerItem } = activeTiers[idx];
+      let comb = 1;
+      for (let j = 0; j <= count; j++) {
+        const sign = (j % 2 === 1) ? -1 : 1;
+        dfs(idx + 1, weightSignComb * sign * comb, sumP + j * probPerItem);
+        if (j < count) {
+          comb = comb * (count - j) / (j + 1);
+        }
+      }
+    }
+
+    dfs(0, 1, 0);
+    return Math.max(0, Math.min(1, total));
+  }
+
+  function buildAnomalyModel(anomaly, difficulty) {
+    const anomItems = ARTIFACTS.filter(a => a.anomaly === anomaly);
+
+    const eligibleRemaining = anomItems.filter(a => {
+      if (state.collected[a.id]) return false;
+      return getDropChanceForRarity(difficulty, a.rarity) > 0;
+    });
+
+    const zeroChanceRemaining = anomItems.filter(a => {
+      if (state.collected[a.id]) return false;
+      return getDropChanceForRarity(difficulty, a.rarity) <= 0;
+    });
+
+    const activeTiers = [];
+    for (const rar of RARITY_ORDER) {
+      const tierPct = getDropChanceForRarity(difficulty, rar);
+      if (tierPct <= 0) continue;
+      const poolTierCount = anomItems.filter(a => a.rarity === rar).length;
+      const remTierCount = eligibleRemaining.filter(a => a.rarity === rar).length;
+      if (remTierCount > 0 && poolTierCount > 0) {
+        activeTiers.push({
+          rarity: rar,
+          count: remTierCount,
+          probPerItem: (tierPct / 100.0) / poolTierCount
+        });
+      }
+    }
+
+    const eligibleCount = eligibleRemaining.length;
+    if (eligibleCount === 0) {
+      const lut = new Float64Array(201);
+      lut.fill(1);
+      return {
+        isCompleteEligible: true,
+        eligibleCount: 0,
+        zeroChanceCount: zeroChanceRemaining.length,
+        maxT: 100,
+        defaultT: 0,
+        lut
+      };
+    }
+
+    const findTForProb = (targetP) => {
+      let lo = 1;
+      let hi = 25000;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (computeExactTierCdf(activeTiers, mid) >= targetP) {
+          hi = mid;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      return lo;
+    };
+
+    const t50 = findTForProb(0.50);
+    const t95 = findTForProb(0.95);
+    const maxT = Math.max(20, Math.ceil(t95 / 10) * 10);
+    const defaultT = Math.min(maxT, Math.max(1, t50));
+
+    const lutSamples = 200;
+    const lut = new Float64Array(lutSamples + 1);
+    for (let i = 0; i <= lutSamples; i++) {
+      const tVal = (i / lutSamples) * maxT;
+      lut[i] = computeExactTierCdf(activeTiers, tVal);
+    }
+
+    return {
+      isCompleteEligible: false,
+      eligibleCount,
+      zeroChanceCount: zeroChanceRemaining.length,
+      maxT,
+      defaultT,
+      lut
+    };
+  }
+
+  function evalFastCdf(model, t) {
+    if (model.isCompleteEligible) return 1;
+    if (t <= 0) return 0;
+    const maxT = model.maxT || 100;
+    if (t >= maxT) return model.lut[model.lut.length - 1];
+    const pos = (t / maxT) * (model.lut.length - 1);
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const a = model.lut[idx];
+    const b = model.lut[Math.min(model.lut.length - 1, idx + 1)];
+    return Math.max(0, Math.min(1, a + (b - a) * frac));
+  }
+
+  function getSelectedAttemptsForAnomaly(anomaly, model) {
+    if (model.isCompleteEligible) return 0;
+    const savedRatio = state.chartRatios[anomaly];
+    if (typeof savedRatio === "number" && Number.isFinite(savedRatio)) {
+      const clamped = Math.max(0, Math.min(1, savedRatio));
+      return Math.round(clamped * model.maxT);
+    }
+    return model.defaultT;
+  }
+
+  function renderDifficultyBar() {
+    const wrap = $("art-difficultyOptions");
+    wrap.innerHTML = DIFFICULTIES.map(d => {
+      const active = state.difficulty === d.id ? "active" : "";
+      return `
+        <button type="button" class="diff-card ${active}" data-diff="${d.id}">
+          <img src="${d.icon}" alt="${d.label}" />
+          <span class="diff-overlay-title">${d.label}</span>
+        </button>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll(".diff-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.difficulty = btn.dataset.diff;
+        saveState();
+        render();
+      });
+    });
+
+    const ratesBar = $("art-dropRatesBar");
+    ratesBar.innerHTML = RARITY_ORDER.map(rar => {
+      const pct = getDropChanceForRarity(state.difficulty, rar);
+      const formatted = pct.toString().replace(".", ",");
+      return `
+        <span class="drop-rate-chip">
+          <span class="drop-rate-dot" style="background:${RARITY_COLOR[rar]}"></span>
+          <span>${rar}:</span>
+          <strong>${formatted}%</strong>
+        </span>
+      `;
+    }).join("");
+  }
+
+  function buildAnomalySvg(anomaly, model, selT) {
+    const width = 680;
+    const height = 210;
+    const padL = 46;
+    const padR = 20;
+    const padT = 18;
+    const padB = 30;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const maxT = model.maxT || 100;
+
+    const steps = 60;
+    const points = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * maxT;
+      const prob = evalFastCdf(model, t);
+      const x = padL + (t / maxT) * plotW;
+      const y = padT + (1 - prob) * plotH;
+      points.push({ x, y });
+    }
+
+    const linePath = points.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+    const yTicks = [0, 0.25, 0.5, 0.75, 1];
+    const gridLines = yTicks.map(v => {
+      const y = padT + (1 - v) * plotH;
+      return `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="#26303e" stroke-width="1" />
+        <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" fill="#93a1b5" font-size="11" text-anchor="end">${Math.round(v * 100)}%</text>
+      `;
+    }).join("");
+
+    const xTicks = [0, 0.25, 0.5, 0.75, 1].map(frac => {
+      const val = Math.round(frac * maxT);
+      const x = padL + frac * plotW;
+      const anchor = frac === 0 ? "start" : frac === 1 ? "end" : "middle";
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" fill="#93a1b5" font-size="11" text-anchor="${anchor}">${val}</text>`;
+    }).join("");
+
+    const clampedT = Math.max(0, Math.min(maxT, selT));
+    const curX = padL + (clampedT / maxT) * plotW;
+    const curProb = evalFastCdf(model, clampedT);
+    const curY = padT + (1 - curProb) * plotH;
+    const curPctLabel = `${(curProb * 100).toFixed(1).replace(/\.0$/, "")}%`;
+
+    const labelShift = curX > padL + plotW - 95 ? -8 : 8;
+    const labelAnchor = curX > padL + plotW - 95 ? "end" : "start";
+    const labelY = Math.max(padT + 14, curY - 8);
+
+    return `
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Графік імовірності для ${anomaly}">
+        ${gridLines}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#435268" stroke-width="1.2" />
+        <path d="${areaPath}" fill="rgba(46, 204, 113, 0.16)" />
+        <path d="${linePath}" fill="none" stroke="#2ecc71" stroke-width="2.4" stroke-linejoin="round" />
+        ${xTicks}
+        <line data-role="cursor-line" x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${padT + plotH}" stroke="#ffd37a" stroke-width="2" stroke-dasharray="4 3" />
+        <circle data-role="cursor-top" cx="${curX.toFixed(1)}" cy="${padT}" r="5.5" fill="#ffd37a" stroke="#0f1318" stroke-width="1.5" />
+        <circle data-role="cursor-dot" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="#2ecc71" stroke="#ffffff" stroke-width="1.5" />
+        <text data-role="cursor-label" x="${(curX + labelShift).toFixed(1)}" y="${labelY.toFixed(1)}" fill="#ffd37a" font-size="11.5" font-weight="700" text-anchor="${labelAnchor}">
+          ${clampedT} спроб · ${curPctLabel}
+        </text>
+      </svg>
+    `;
+  }
+
+  function renderChartsSection(models) {
+    const chartsSec = $("art-chartsSection");
+    let totalSelectedAttempts = 0;
+
+    for (const anom of ANOMALY_ORDER) {
+      totalSelectedAttempts += getSelectedAttemptsForAnomaly(anom, models[anom]);
+    }
+
+    let html = `
+      <h2 class="art-charts-title">Імовірність зібрати залишок по типах</h2>
+      <p class="art-charts-subtitle">Потягніть вертикальну лінію на графіку ліворуч або праворуч (вісь X — кількість спроб, вісь Y — імовірність зібрати решту доступних на поточній складності артефактів типу).</p>
+    `;
+
+    for (const anom of ANOMALY_ORDER) {
+      const model = models[anom];
+      const selT = getSelectedAttemptsForAnomaly(anom, model);
+      const prob = evalFastCdf(model, selT);
+      const probPct = (prob * 100).toFixed(1).replace(/\.0$/, "");
+
+      let noteText = `Залишилося зібрати з шансом > 0%: ${model.eligibleCount} шт. у типі «${anom}» (${state.difficulty}).`;
+      if (model.isCompleteEligible) {
+        noteText = `Усі доступні на рівні підготовки «${state.difficulty}» артефакти типу «${anom}» вже зібрано.`;
+      } else if (model.zeroChanceCount > 0) {
+        noteText += ` (Без урахування ${model.zeroChanceCount} незібраних артефактів із 0% шансом на цьому рівні.)`;
+      }
+
+      html += `
+        <div class="art-chart-card" data-chart-anomaly="${anom}">
+          <div class="art-chart-header">
+            <h3 class="art-chart-title">${anom}</h3>
+            <div class="art-chart-pills">
+              <span class="attempts-pill">Спроб: <strong data-role="attempts-val">${selT.toLocaleString("uk-UA")}</strong></span>
+              <span class="attempts-pill prob-pill">Імовірність: <strong data-role="prob-val">${probPct}%</strong></span>
+            </div>
+          </div>
+          <div class="art-svg-wrap" data-role="svg-wrap">
+            ${buildAnomalySvg(anom, model, selT)}
+          </div>
+          <div class="art-chart-note">${noteText}</div>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="total-attempts-box">
+        <span>Загальна кількість спроб (сума 4 типів):</span>
+        <span class="total-attempts-value" id="art-totalAttemptsValue">${totalSelectedAttempts.toLocaleString("uk-UA")}</span>
+      </div>
+    `;
+
+    chartsSec.innerHTML = html;
+
+    chartsSec.querySelectorAll(".art-chart-card").forEach(card => {
+      const anom = card.dataset.chartAnomaly;
+      const model = models[anom];
+      const svgWrap = card.querySelector('[data-role="svg-wrap"]');
+
+      const updateFromClientX = (clientX) => {
+        const svg = svgWrap.querySelector("svg");
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const width = 680;
+        const height = 210;
+        const padL = 46;
+        const padR = 20;
+        const padT = 18;
+        const padB = 30;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+        const maxT = model.maxT || 100;
+
+        const relX = ((clientX - rect.left) / rect.width) * width;
+        const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+        state.chartRatios[anom] = ratio;
+        saveState();
+
+        const selT = model.isCompleteEligible ? 0 : Math.round(ratio * maxT);
+        const prob = evalFastCdf(model, selT);
+        const probPct = (prob * 100).toFixed(1).replace(/\.0$/, "");
+
+        card.querySelector('[data-role="attempts-val"]').textContent = selT.toLocaleString("uk-UA");
+        card.querySelector('[data-role="prob-val"]').textContent = `${probPct}%`;
+
+        const curX = padL + ratio * plotW;
+        const curY = padT + (1 - prob) * plotH;
+        const labelShift = curX > padL + plotW - 95 ? -8 : 8;
+        const labelAnchor = curX > padL + plotW - 95 ? "end" : "start";
+        const labelY = Math.max(padT + 14, curY - 8);
+
+        const lineEl = svg.querySelector('[data-role="cursor-line"]');
+        const topEl = svg.querySelector('[data-role="cursor-top"]');
+        const dotEl = svg.querySelector('[data-role="cursor-dot"]');
+        const lblEl = svg.querySelector('[data-role="cursor-label"]');
+
+        if (lineEl) {
+          lineEl.setAttribute("x1", curX.toFixed(1));
+          lineEl.setAttribute("x2", curX.toFixed(1));
+        }
+        if (topEl) topEl.setAttribute("cx", curX.toFixed(1));
+        if (dotEl) {
+          dotEl.setAttribute("cx", curX.toFixed(1));
+          dotEl.setAttribute("cy", curY.toFixed(1));
+        }
+        if (lblEl) {
+          lblEl.setAttribute("x", (curX + labelShift).toFixed(1));
+          lblEl.setAttribute("y", labelY.toFixed(1));
+          lblEl.setAttribute("text-anchor", labelAnchor);
+          lblEl.textContent = `${selT} спроб · ${probPct}%`;
+        }
+
+        let sum = 0;
+        for (const a of ANOMALY_ORDER) {
+          sum += getSelectedAttemptsForAnomaly(a, models[a]);
+        }
+        const totalEl = $("art-totalAttemptsValue");
+        if (totalEl) totalEl.textContent = sum.toLocaleString("uk-UA");
+      };
+
+      let dragging = false;
+
+      svgWrap.addEventListener("pointerdown", e => {
+        dragging = true;
+        svgWrap.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      });
+
+      svgWrap.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+
+      const stopDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        try {
+          svgWrap.releasePointerCapture(e.pointerId);
+        } catch {}
+      };
+
+      svgWrap.addEventListener("pointerup", stopDrag);
+      svgWrap.addEventListener("pointercancel", stopDrag);
+    });
+  }
+
+  function renderCollectionAndCharts() {
+    const main = $("art-collectionContent");
+    const zeroRarities = RARITY_ORDER.filter(r => getDropChanceForRarity(state.difficulty, r) <= 0);
+    let html = "";
+
+    if (zeroRarities.length > 0) {
+      html += `
+        <div class="rookie-warning">
+          <strong>Увага:</strong> на рівні підготовки «${state.difficulty}» шанс випадіння для артефактів <strong>${zeroRarities.join(", ")}</strong> становить <strong>0%</strong>, але всі зібрані артефакти зберігаються в пам'яті, а графіки та кількість спроб розраховано лише для доступних на цьому рівні підготовки артефактів.
+        </div>
+      `;
+    }
+
+    let totalCollected = 0;
+
+    for (const anom of ANOMALY_ORDER) {
+      const anomItems = ARTIFACTS.filter(a => a.anomaly === anom);
+      const anomCollected = anomItems.filter(a => !!state.collected[a.id]).length;
+      totalCollected += anomCollected;
+
+      html += `<section class="anomaly-section">`;
+      html += `
+        <div class="anomaly-header">
+          <h2 class="anomaly-title">${anom}</h2>
+          <span class="group-counter">${anomCollected} / ${anomItems.length}</span>
+        </div>
+      `;
+
+      for (const rar of RARITY_ORDER) {
+        const rarItems = anomItems.filter(a => a.rarity === rar);
+        if (!rarItems.length) continue;
+        const rarCollected = rarItems.filter(a => !!state.collected[a.id]).length;
+        const isZeroDropRarity = getDropChanceForRarity(state.difficulty, rar) <= 0;
+
+        html += `<div class="rarity-block ${RARITY_CLASS[rar]}">`;
+        html += `
+          <div class="rarity-header">
+            <span class="rarity-name"><span class="rarity-dot"></span>${rar}</span>
+            <span class="group-counter">${rarCollected} / ${rarItems.length}</span>
+          </div>
+          <div class="art-grid">
+        `;
+
+        for (const art of rarItems) {
+          const isCollected = !!state.collected[art.id];
+          const classes = [
+            "art-card",
+            isCollected ? "collected" : "",
+            isZeroDropRarity ? "zero-drop" : ""
+          ].filter(Boolean).join(" ");
+
+          html += `
+            <div class="${classes}" data-id="${art.id}">
+              <button type="button" class="card-menu-btn" data-menu="${art.id}" title="Деталі" aria-label="Деталі ${art.name}">⋮</button>
+              <img class="art-thumb" src="${art.image}" alt="${art.name}" loading="lazy" />
+              <div class="art-card-title">${art.name}</div>
+              <span class="art-card-badge">${isCollected ? "Зібрано" : "Не зібрано"}</span>
+            </div>
+          `;
+        }
+
+        html += `</div></div>`;
+      }
+
+      html += `</section>`;
+    }
+
+    main.innerHTML = html;
+    updateBottomCounter(tabIndex, totalCollected, ARTIFACTS.length);
+
+    main.querySelectorAll(".art-card").forEach(card => {
+      const id = card.dataset.id;
+      let pressTimer = null;
+      let longPressTriggered = false;
+
+      card.addEventListener("pointerdown", e => {
+        if (e.target.closest("[data-menu]")) return;
+        longPressTriggered = false;
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          openModal(id);
+        }, 520);
+      });
+
+      const clearTimer = () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      };
+
+      card.addEventListener("pointerup", e => {
+        clearTimer();
+        if (e.target.closest("[data-menu]")) return;
+        if (!longPressTriggered) {
+          toggleCollected(id);
+        }
+      });
+
+      card.addEventListener("pointerleave", clearTimer);
+      card.addEventListener("pointercancel", clearTimer);
+    });
+
+    main.querySelectorAll("[data-menu]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        openModal(btn.dataset.menu);
+      });
+    });
+
+    const models = {};
+    for (const anom of ANOMALY_ORDER) {
+      models[anom] = buildAnomalyModel(anom, state.difficulty);
+    }
+    renderChartsSection(models);
+  }
+
+  function toggleCollected(id) {
+    if (state.collected[id]) {
+      delete state.collected[id];
+    } else {
+      state.collected[id] = true;
+    }
+    saveState();
+    renderCollectionAndCharts();
+  }
+
+  function openModal(id) {
+    const art = ARTIFACTS.find(a => a.id === id);
+    if (!art) return;
+
+    $("artModalImg").src = art.image;
+    $("artModalImg").alt = art.name;
+    $("artModalTitle").textContent = art.name;
+    $("artModalMeta").textContent = `${art.anomaly} · ${art.rarity}`;
+    $("artModalArticleLink").href = art.article;
+
+    const statsContainer = $("artModalStats");
+    const activeStats = STAT_LABELS.filter(s => art.stats[s.key] !== null && art.stats[s.key] !== undefined);
+
+    if (!activeStats.length) {
+      statsContainer.innerHTML = `<div class="stat-row"><span>Характеристики відсутні</span></div>`;
+    } else {
+      statsContainer.innerHTML = activeStats.map(s => {
+        const rawVal = art.stats[s.key];
+        const { magnitude, isNegative } = normalizeStatForScale(s.key, rawVal);
+        const arrowIcon = isNegative ? ICONS.down : ICONS.up;
+
+        return `
+          <div class="stat-row">
+            <div class="stat-left">
+              <img class="stat-icon" src="${ICONS[s.key]}" alt="" />
+              <span>${s.label}</span>
+            </div>
+            <div class="stat-right">
+              ${renderScalePips(magnitude, isNegative)}
+              <img class="dir-arrow" src="${arrowIcon}" alt="${isNegative ? "Донизу" : "Догори"}" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("artDetailModal").classList.add("open");
+    $("artDetailModal").setAttribute("aria-hidden", "false");
+  }
+
+  function closeModal() {
+    $("artDetailModal").classList.remove("open");
+    $("artDetailModal").setAttribute("aria-hidden", "true");
+  }
+
+  $("artModalCloseBtn").addEventListener("click", closeModal);
+  $("artDetailModal").addEventListener("click", e => {
+    if (e.target.id === "artDetailModal") closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  function render() {
+    renderDifficultyBar();
+    renderCollectionAndCharts();
+  }
+
+  render();
+
+  return {
+    onActivate() {
+      updateBottomCounter(tabIndex, getCollectedCount(), ARTIFACTS.length);
+    }
+  };
+}
+
+// =========================================================
+// ГЕНЕРАТОР SVG-ГРАФІКА ДЛЯ КАЛЬКУЛЯТОРІВ
 // =========================================================
 function drawProbabilityChart(plotEl, state, probabilityFn) {
   const meanX = Math.ceil(state.meanCompletion);
@@ -803,11 +2568,450 @@ function drawProbabilityChart(plotEl, state, probabilityFn) {
   return mp;
 }
 
+const CARDS_CATALOG = [
+  {
+    "id": 1,
+    "image": "https://stalker.wiki/uploads/cards/card-1.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/i6tbJITOmuM"
+  },
+  {
+    "id": 2,
+    "image": "https://stalker.wiki/uploads/cards/card-2.webp",
+    "rarity": "Легендарна",
+    "link": "https://youtu.be/mVe6ej1cPWA"
+  },
+  {
+    "id": 3,
+    "image": "https://stalker.wiki/uploads/cards/card-3.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/dWB-e-ltRpM"
+  },
+  {
+    "id": 4,
+    "image": "https://stalker.wiki/uploads/cards/card-4.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/9p6wpkSTPTw"
+  },
+  {
+    "id": 5,
+    "image": "https://stalker.wiki/uploads/cards/card-5.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/W7v5owHeS8s"
+  },
+  {
+    "id": 6,
+    "image": "https://stalker.wiki/uploads/cards/card-6.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/dMvBKkPOM2U"
+  },
+  {
+    "id": 7,
+    "image": "https://stalker.wiki/uploads/cards/card-7.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/oA6Nyxdh6lA"
+  },
+  {
+    "id": 8,
+    "image": "https://stalker.wiki/uploads/cards/card-8.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/AUZYtegkd1s"
+  },
+  {
+    "id": 9,
+    "image": "https://stalker.wiki/uploads/cards/card-9.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/7947R2d_268"
+  },
+  {
+    "id": 10,
+    "image": "https://stalker.wiki/uploads/cards/card-10.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/SIcOI5OnxVg"
+  },
+  {
+    "id": 11,
+    "image": "https://stalker.wiki/uploads/cards/card-11.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/eW2Nr2yWnnE"
+  },
+  {
+    "id": 12,
+    "image": "https://stalker.wiki/uploads/cards/card-12.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/JWtedVH6SPo"
+  },
+  {
+    "id": 13,
+    "image": "https://stalker.wiki/uploads/cards/card-13.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/XQTIxrKE6CA"
+  },
+  {
+    "id": 14,
+    "image": "https://stalker.wiki/uploads/cards/card-14.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/kJP4D20qjkg"
+  },
+  {
+    "id": 15,
+    "image": "https://stalker.wiki/uploads/cards/card-15.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/3Ci6WCapL-o"
+  },
+  {
+    "id": 16,
+    "image": "https://stalker.wiki/uploads/cards/card-16.webp",
+    "rarity": "Легендарна",
+    "link": "https://youtu.be/oFCqctaKK24"
+  },
+  {
+    "id": 17,
+    "image": "https://stalker.wiki/uploads/cards/card-17.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/SIyMGVu9THo"
+  },
+  {
+    "id": 18,
+    "image": "https://stalker.wiki/uploads/cards/card-18.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/gwl1eTL5uSo"
+  },
+  {
+    "id": 19,
+    "image": "https://stalker.wiki/uploads/cards/card-19.webp",
+    "rarity": "Легендарна",
+    "link": "https://youtu.be/v0FXtiEuf3Q"
+  },
+  {
+    "id": 20,
+    "image": "https://stalker.wiki/uploads/cards/card-20.webp",
+    "rarity": "Епічна",
+    "link": "https://youtu.be/3sZlkKqGnvc"
+  },
+  {
+    "id": 21,
+    "image": "https://stalker.wiki/uploads/cards/card-21.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/XRuU6yr8Vnc"
+  },
+  {
+    "id": 22,
+    "image": "https://stalker.wiki/uploads/cards/card-22.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/oVz7f-y4_N8"
+  },
+  {
+    "id": 23,
+    "image": "https://stalker.wiki/uploads/cards/card-23.webp",
+    "rarity": "Рідкісна",
+    "link": "https://youtu.be/1cGPC9h7coQ"
+  },
+  {
+    "id": 24,
+    "image": "https://stalker.wiki/uploads/cards/card-24.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/hfCYY9SyWN0"
+  },
+  {
+    "id": 25,
+    "image": "https://stalker.wiki/uploads/cards/card-25.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/J1_i0OgY7IY"
+  },
+  {
+    "id": 26,
+    "image": "https://stalker.wiki/uploads/cards/card-26.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/8B4qFD4_ByQ"
+  },
+  {
+    "id": 27,
+    "image": "https://stalker.wiki/uploads/cards/card-27.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/8D5-cT2OeGA"
+  },
+  {
+    "id": 28,
+    "image": "https://stalker.wiki/uploads/cards/card-28.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/Z5OgtxRlgTI"
+  },
+  {
+    "id": 29,
+    "image": "https://stalker.wiki/uploads/cards/card-29.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/d4gVyyF2ayw"
+  },
+  {
+    "id": 30,
+    "image": "https://stalker.wiki/uploads/cards/card-30.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/NGhmiwkgDPE"
+  },
+  {
+    "id": 31,
+    "image": "https://stalker.wiki/uploads/cards/card-31.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/ln6ceb2OmPQ"
+  },
+  {
+    "id": 32,
+    "image": "https://stalker.wiki/uploads/cards/card-32.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/7wKR4ESzbVc"
+  },
+  {
+    "id": 33,
+    "image": "https://stalker.wiki/uploads/cards/card-33.webp",
+    "rarity": "Звичайна",
+    "link": "https://youtu.be/ZDRPSX-Yxhs"
+  },
+  {
+    "id": 34,
+    "image": "https://stalker.wiki/uploads/cards/card-34.webp",
+    "rarity": "Звичайна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 35,
+    "image": "https://stalker.wiki/uploads/cards/card-35.webp",
+    "rarity": "Епічна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 36,
+    "image": "https://stalker.wiki/uploads/cards/card-36.webp",
+    "rarity": "Рідкісна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 37,
+    "image": "https://stalker.wiki/uploads/cards/card-37.webp",
+    "rarity": "Епічна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 38,
+    "image": "https://stalker.wiki/uploads/cards/card-38.webp",
+    "rarity": "Звичайна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 39,
+    "image": "https://stalker.wiki/uploads/cards/card-39.webp",
+    "rarity": "Рідкісна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 40,
+    "image": "https://stalker.wiki/uploads/cards/card-40.webp",
+    "rarity": "Звичайна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 41,
+    "image": "https://stalker.wiki/uploads/cards/card-41.webp",
+    "rarity": "Легендарна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 42,
+    "image": "https://stalker.wiki/uploads/cards/card-42.webp",
+    "rarity": "Легендарна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 43,
+    "image": "https://stalker.wiki/uploads/cards/card-43.webp",
+    "rarity": "Епічна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 44,
+    "image": "https://stalker.wiki/uploads/cards/card-44.webp",
+    "rarity": "Легендарна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 45,
+    "image": "https://stalker.wiki/uploads/cards/card-45.webp",
+    "rarity": "Легендарна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 46,
+    "image": "https://stalker.wiki/uploads/cards/card-46.webp",
+    "rarity": "Рідкісна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 47,
+    "image": "https://stalker.wiki/uploads/cards/card-47.webp",
+    "rarity": "Епічна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  },
+  {
+    "id": 48,
+    "image": "https://stalker.wiki/uploads/cards/card-48.webp",
+    "rarity": "Рідкісна",
+    "link": "https://www.youtube.com/playlist?list=PLMPdDcx2cXDSk1ZJDgd_MYEJhSotfMwcp"
+  }
+];
+
+const CARD_RARITY_META = {
+  "Звичайна": { sliderId: "cards-common", color: "#7acb83" },
+  "Рідкісна": { sliderId: "cards-rare", color: "#67baff" },
+  "Епічна": { sliderId: "cards-epi", color: "#e36bd5" },
+  "Легендарна": { sliderId: "cards-leg", color: "#f2a340" }
+};
+
+function setupCardsVisualMode(onCountsSynced) {
+  const modeSlidersBtn = $("cards-modeSlidersBtn");
+  const modeGridBtn = $("cards-modeGridBtn");
+  const slidersBlock = $("cards-slidersBlock");
+  const gridBlock = $("cards-gridBlock");
+  const visualGrid = $("cards-visualGrid");
+
+  const cardState = savedAll.cardsVisual && typeof savedAll.cardsVisual === "object"
+    ? savedAll.cardsVisual
+    : { mode: "sliders", collectedIds: {} };
+
+  if (!cardState.collectedIds || typeof cardState.collectedIds !== "object") {
+    cardState.collectedIds = {};
+  }
+  if (cardState.mode !== "grid" && cardState.mode !== "sliders") {
+    cardState.mode = "sliders";
+  }
+
+  function saveVisualState() {
+    savedAll.cardsVisual = cardState;
+    persistAll();
+  }
+
+  function syncSlidersFromGrid() {
+    const counts = { "Звичайна": 0, "Рідкісна": 0, "Епічна": 0, "Легендарна": 0 };
+    CARDS_CATALOG.forEach(c => {
+      if (cardState.collectedIds[c.id]) counts[c.rarity]++;
+    });
+    Object.entries(CARD_RARITY_META).forEach(([rar, meta]) => {
+      const el = $(meta.sliderId);
+      if (el) el.value = String(counts[rar] || 0);
+    });
+    if (typeof onCountsSynced === "function") onCountsSynced();
+  }
+
+  function applyMode(mode) {
+    cardState.mode = mode;
+    const isGrid = mode === "grid";
+
+    modeSlidersBtn.setAttribute("aria-pressed", String(!isGrid));
+    modeGridBtn.setAttribute("aria-pressed", String(isGrid));
+
+    slidersBlock.classList.toggle("mode-block-inactive", isGrid);
+    slidersBlock.querySelectorAll("input").forEach(inp => { inp.disabled = isGrid; });
+
+    gridBlock.classList.toggle("mode-block-inactive", !isGrid);
+    if (isGrid) syncSlidersFromGrid();
+    saveVisualState();
+  }
+
+  function openCardModal(id) {
+    const card = CARDS_CATALOG.find(c => c.id === id);
+    if (!card) return;
+    $("cardModalImg").src = card.image;
+    $("cardModalImg").alt = `Картка #${card.id}`;
+    $("cardModalTitle").textContent = `Картка #${card.id}`;
+    $("cardModalMeta").textContent = card.rarity;
+    $("cardModalFileLink").href = card.link;
+    $("cardDetailModal").classList.add("open");
+    $("cardDetailModal").setAttribute("aria-hidden", "false");
+  }
+
+  function closeCardModal() {
+    $("cardDetailModal").classList.remove("open");
+    $("cardDetailModal").setAttribute("aria-hidden", "true");
+  }
+
+  $("cardModalCloseBtn").addEventListener("click", closeCardModal);
+  $("cardDetailModal").addEventListener("click", e => {
+    if (e.target.id === "cardDetailModal") closeCardModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeCardModal();
+  });
+
+  function renderCardsGrid() {
+    visualGrid.innerHTML = CARDS_CATALOG.map(card => {
+      const isCollected = !!cardState.collectedIds[card.id];
+      const dotColor = CARD_RARITY_META[card.rarity].color;
+      return `
+        <div class="card-item-card ${isCollected ? "collected" : ""}" data-card-id="${card.id}">
+          <button type="button" class="card-menu-btn" data-card-menu="${card.id}" title="Деталі" aria-label="Деталі картки #${card.id}">⋮</button>
+          <img class="card-item-thumb" src="${card.image}" alt="Картка #${card.id}" loading="lazy" />
+          <div class="card-item-num"><span class="card-rarity-dot" style="background:${dotColor}"></span>#${card.id}</div>
+          <span class="card-item-badge">${isCollected ? "Зібрано" : "Не зібрано"}</span>
+        </div>
+      `;
+    }).join("");
+
+    visualGrid.querySelectorAll(".card-item-card").forEach(el => {
+      const id = Number(el.dataset.cardId);
+      let pressTimer = null;
+      let longPressTriggered = false;
+
+      el.addEventListener("pointerdown", e => {
+        if (e.target.closest("[data-card-menu]")) return;
+        longPressTriggered = false;
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          openCardModal(id);
+        }, 520);
+      });
+
+      const clearTimer = () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      };
+
+      el.addEventListener("pointerup", e => {
+        clearTimer();
+        if (e.target.closest("[data-card-menu]")) return;
+        if (!longPressTriggered) {
+          if (cardState.collectedIds[id]) delete cardState.collectedIds[id];
+          else cardState.collectedIds[id] = true;
+          saveVisualState();
+          renderCardsGrid();
+          syncSlidersFromGrid();
+        }
+      });
+
+      el.addEventListener("pointerleave", clearTimer);
+      el.addEventListener("pointercancel", clearTimer);
+    });
+
+    visualGrid.querySelectorAll("[data-card-menu]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        openCardModal(Number(btn.dataset.cardMenu));
+      });
+    });
+  }
+
+  modeSlidersBtn.addEventListener("click", () => applyMode("sliders"));
+  modeGridBtn.addEventListener("click", () => applyMode("grid"));
+
+  renderCardsGrid();
+  applyMode(cardState.mode);
+}
+
 // =========================================================
-// ВКЛАДКИ 1 І 2: ФІКСОВАНІ КОЛЕКЦІЇ (КАРТКИ / ПРЕДМЕТИ)
+// ВКЛАДКИ 2 І 3: КАРТКИ / ПРЕДМЕТИ
 // =========================================================
 function createFixedTab(config) {
-  const { prefix, newItemNoun, categories, pickCategory } = config;
+  const { tabIndex, prefix, newItemNoun, categories, pickCategory } = config;
   const budgetEl = $(`${prefix}-budget`);
   const collectedEl = $(`${prefix}-collected`);
   const selectedInfoEl = $(`${prefix}-selectedInfo`);
@@ -863,6 +3067,17 @@ function createFixedTab(config) {
     return categories.map(c => clamp(intValue($(c.id)), 0, c.total));
   }
 
+  function getTotals() {
+    let currentTotal = 0;
+    let maxTotal = 0;
+    categories.forEach(c => {
+      const val = clamp(intValue($(c.id)), 0, c.total);
+      currentTotal += val;
+      maxTotal += c.total;
+    });
+    return { currentTotal, maxTotal };
+  }
+
   function updateCountLabels() {
     let currentTotal = 0;
     let maxTotal = 0;
@@ -873,6 +3088,7 @@ function createFixedTab(config) {
       maxTotal += c.total;
     });
     collectedEl.textContent = `Зібрано: ${currentTotal} / ${maxTotal}`;
+    updateBottomCounter(tabIndex, currentTotal, maxTotal);
   }
 
   function requiredBudget(n) {
@@ -929,7 +3145,7 @@ function createFixedTab(config) {
 
     const meanDraws = Math.ceil(state.meanCompletion);
     const meanBudget = requiredBudget(meanDraws);
-    meanInfoEl.innerHTML = `До завершення колекції: <b>${meanDraws} шт.</b> (${meanBudget} купонів)`;
+    meanInfoEl.innerHTML = `До завершення колекції: <b>${meanDraws} шт.</b> (${meanBudget} ${KOUPON_ICON_HTML})`;
   }
 
   function simulate({ preserveSelection = false } = {}) {
@@ -986,7 +3202,7 @@ function createFixedTab(config) {
     } else if (newItemSamples > 0) {
       const avgNewDraws = Math.ceil(newItemDrawSum / newItemSamples);
       const avgNewBudget = buy + (avgNewDraws - 1) * (buy - sell);
-      newItemInfoEl.innerHTML = `До отримання ${newItemNoun}: <b>${avgNewDraws} шт.</b> (${avgNewBudget} купонів)`;
+      newItemInfoEl.innerHTML = `До отримання ${newItemNoun}: <b>${avgNewDraws} шт.</b> (${avgNewBudget} ${KOUPON_ICON_HTML})`;
     } else {
       newItemInfoEl.textContent = `До отримання ${newItemNoun}: не вдалося оцінити`;
     }
@@ -1059,8 +3275,17 @@ function createFixedTab(config) {
 
   updateCountLabels();
 
+  if (prefix === 'cards') {
+    setupCardsVisualMode(() => {
+      updateCountLabels();
+      simulate();
+    });
+  }
+
   return {
     onActivate() {
+      const totals = getTotals();
+      updateBottomCounter(tabIndex, totals.currentTotal, totals.maxTotal);
       if (!state.simulated) {
         simulate({ preserveSelection: state.selectedN > 0 && budgetEl.value.trim() === '' });
       } else {
@@ -1071,9 +3296,9 @@ function createFixedTab(config) {
 }
 
 // =========================================================
-// ВКЛАДКА 3: СВОЯ КОЛЕКЦІЯ
+// ВКЛАДКА 4: СВОЯ КОЛЕКЦІЯ
 // =========================================================
-function createCustomTab() {
+function createCustomTab(tabIndex) {
   const catSummaryEl = $('custom-catSummary');
   const addCatBtn = $('custom-addCatBtn');
   const removeCatBtn = $('custom-removeCatBtn');
@@ -1300,10 +3525,16 @@ function createCustomTab() {
     updateSummary();
   }
 
-  function updateCollectedLabel() {
+  function getTotals() {
     const currentTotal = state.categories.reduce((s, c) => s + c.collected, 0);
     const maxTotal = state.categories.reduce((s, c) => s + c.max, 0);
+    return { currentTotal, maxTotal };
+  }
+
+  function updateCollectedLabel() {
+    const { currentTotal, maxTotal } = getTotals();
     collectedEl.textContent = `Зібрано: ${currentTotal} / ${maxTotal}`;
+    updateBottomCounter(tabIndex, currentTotal, maxTotal);
   }
 
   function renderSliders() {
@@ -1431,7 +3662,6 @@ function createCustomTab() {
       else filledSum += val;
     });
 
-    // 1. Усі категорії пусті/нульові або були згенеровані автоматично без ручних правок
     if (openIndices.length === state.categories.length || allAutoGenerated) {
       const autoRes = computeAutoDisplayFromMax(state.categories);
       return {
@@ -1444,7 +3674,6 @@ function createCustomTab() {
       };
     }
 
-    // 2. Частково пусті/нульові категорії
     if (openIndices.length > 0) {
       if (filledSum > 100) {
         const weights = parsed.map(v => (v === null ? 0 : v));
@@ -1506,7 +3735,6 @@ function createCustomTab() {
       };
     }
 
-    // 3. Усі поля заповнені ненульовими значеннями -> сума має дорівнювати 100
     if (Math.abs(filledSum - 100) > 1e-9) {
       const weights = parsed.map(v => (v > 0 ? v : 0));
       const wouldZero = distributeIntegers(weights, 100, 0).some(x => x === 0);
@@ -1621,9 +3849,9 @@ function createCustomTab() {
     const { isPack, packSize } = getEconomySettings();
     if (isPack) {
       const packs = Math.ceil(draws / packSize);
-      return `<b>${draws} шт.</b> (${budgetAmount} купонів · ${packs} пак.)`;
+      return `<b>${draws} шт.</b> (${budgetAmount} ${KOUPON_ICON_HTML} · ${packs} пак.)`;
     }
-    return `<b>${draws} шт.</b> (${budgetAmount} купонів)`;
+    return `<b>${draws} шт.</b> (${budgetAmount} ${KOUPON_ICON_HTML})`;
   }
 
   function renderChartAndStats() {
@@ -1908,6 +4136,8 @@ function createCustomTab() {
 
   return {
     onActivate() {
+      const totals = getTotals();
+      updateBottomCounter(tabIndex, totals.currentTotal, totals.maxTotal);
       if (state.confirmed && state.calculated) {
         if (state.trials.length === 0) {
           simulate({ preserveSelection: state.selectedN > 0 && budgetEl.value.trim() === '' });
@@ -1920,9 +4150,12 @@ function createCustomTab() {
 }
 
 // =========================================================
-// ІНІЦІАЛІЗАЦІЯ ВКЛАДОК
+// ІНІЦІАЛІЗАЦІЯ УСІХ 4 ВКЛАДОК
 // =========================================================
+const artifactsTab = createArtifactsTab(0);
+
 const cardsTab = createFixedTab({
+  tabIndex: 1,
   prefix: 'cards',
   newItemNoun: 'нової картки',
   categories: [
@@ -1940,6 +4173,7 @@ const cardsTab = createFixedTab({
 });
 
 const itemsTab = createFixedTab({
+  tabIndex: 2,
   prefix: 'items',
   newItemNoun: 'нового предмета',
   categories: [
@@ -1958,32 +4192,51 @@ const itemsTab = createFixedTab({
   }
 });
 
-const customTab = createCustomTab();
+const customTab = createCustomTab(3);
 
 const tabs = [
+  { btn: $('tabBtnArtifacts'), panel: $('tabPanelArtifacts'), controller: artifactsTab },
   { btn: $('tabBtnCards'), panel: $('tabPanelCards'), controller: cardsTab },
   { btn: $('tabBtnItems'), panel: $('tabPanelItems'), controller: itemsTab },
   { btn: $('tabBtnCustom'), panel: $('tabPanelCustom'), controller: customTab }
 ];
 
+const emptyTabPromptEl = $('emptyTabPrompt');
+
 function activateTab(activeIndex) {
-  const idx = clamp(activeIndex, 0, tabs.length - 1);
+  if (!Number.isInteger(activeIndex) || activeIndex < 0 || activeIndex >= tabs.length) {
+    activeTabIndex = -1;
+    tabs.forEach(t => {
+      t.btn.setAttribute('aria-selected', 'false');
+      t.panel.hidden = true;
+    });
+    emptyTabPromptEl.hidden = false;
+    fixedBottomBarEl.hidden = true;
+    return;
+  }
+
+  activeTabIndex = activeIndex;
+  emptyTabPromptEl.hidden = true;
   tabs.forEach((t, i) => {
-    const isSelected = i === idx;
+    const isSelected = i === activeIndex;
     t.btn.setAttribute('aria-selected', String(isSelected));
     t.panel.hidden = !isSelected;
   });
-  savedAll.activeTab = idx;
+  savedAll.activeTab = activeIndex;
   persistAll();
-  tabs[idx].controller.onActivate();
+  tabs[activeIndex].controller.onActivate();
 }
 
 tabs.forEach((t, idx) => {
   t.btn.addEventListener('click', () => activateTab(idx));
 });
 
-const initialTab = Number.isInteger(savedAll.activeTab) ? savedAll.activeTab : 0;
-activateTab(initialTab);
+// На першому запуску жодна вкладка не активна; далі відновлюється остання вибрана
+if (Number.isInteger(savedAll.activeTab) && savedAll.activeTab >= 0 && savedAll.activeTab < tabs.length) {
+  activateTab(savedAll.activeTab);
+} else {
+  activateTab(-1);
+}
 
 if (window.Telegram && Telegram.WebApp) {
   Telegram.WebApp.ready();
@@ -2009,6 +4262,5 @@ if (window.Telegram && Telegram.WebApp) {
 }
 })();
 </script>
-</main>
 </body>
 </html>
